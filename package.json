@@ -28,6 +28,7 @@
     "storage:migrate-certificates": "ts-node src/infrastructure/storage/migrate-legacy-certificates.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.11.0",
     "@aws-sdk/client-s3": "^3.1161.0",
     "@google/genai": "^2.30.0",
     "@nestjs/common": "^11.0.1",

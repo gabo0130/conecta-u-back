@@ -4,8 +4,8 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 // sus metadatos (`storageKey`). Expande sin perder datos: `content` se vuelve opcional para los
 // certificados ya subidos, que se mueven con `npm run storage:migrate-certificates`. Cada fila
 // debe tener su archivo en un lado o en el otro.
-export class MoveCertificatesToStorage1791400000000 implements MigrationInterface {
-  name = 'MoveCertificatesToStorage1791400000000';
+export class MoveCertificatesToStorage1791600000000 implements MigrationInterface {
+  name = 'MoveCertificatesToStorage1791600000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(

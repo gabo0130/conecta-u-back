@@ -5,6 +5,7 @@ import { Workbook } from 'exceljs';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import type { MailMessage } from '../src/domain/repositories/mail-sender.interface';
+import { RequestProjectAnalysisUseCase } from '../src/application/use-cases/request-project-analysis.use-case';
 import { MAIL_SENDER } from '../src/shared/interfaces/tokens';
 import {
   EMAILS,
@@ -356,7 +357,9 @@ describe('Iteración 3 (integración)', () => {
       await http()
         .post(`/api/projects/${scenario.projectId}/analysis`)
         .auth(owner, { type: 'bearer' })
-        .expect(201);
+        .expect(202);
+      // El análisis corre en segundo plano: se espera a que termine antes de recomendar.
+      await app.get(RequestProjectAnalysisUseCase).whenIdle();
       await http()
         .post(`/api/projects/${scenario.projectId}/recommendations`)
         .auth(owner, { type: 'bearer' })

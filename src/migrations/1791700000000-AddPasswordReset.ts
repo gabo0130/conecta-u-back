@@ -2,8 +2,8 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 
 // Recuperación de contraseña: tokens de un solo uso (solo su hash) y la fecha del último cambio
 // de contraseña, que revoca las sesiones emitidas antes. No toca datos existentes.
-export class AddPasswordReset1791500000000 implements MigrationInterface {
-  name = 'AddPasswordReset1791500000000';
+export class AddPasswordReset1791700000000 implements MigrationInterface {
+  name = 'AddPasswordReset1791700000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(

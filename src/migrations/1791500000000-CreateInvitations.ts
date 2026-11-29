@@ -3,8 +3,8 @@ import { MigrationInterface, QueryRunner } from "typeorm";
 // RF21–RF22 (HU-18, Iteración 3): historial de convocatorias por correo. Tabla nueva; no toca
 // datos existentes. El correo del destinatario se guarda para auditoría del ADMIN; al líder
 // solo se le muestra enmascarado.
-export class CreateInvitations1791300000000 implements MigrationInterface {
-    name = 'CreateInvitations1791300000000'
+export class CreateInvitations1791500000000 implements MigrationInterface {
+    name = 'CreateInvitations1791500000000'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`CREATE TYPE "public"."invitation_status" AS ENUM('ENVIADA', 'FALLIDA')`);

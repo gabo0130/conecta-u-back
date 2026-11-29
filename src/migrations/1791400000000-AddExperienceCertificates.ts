@@ -4,8 +4,8 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 // práctica y de docencia. Un archivo por experiencia, guardado en la base con acceso
 // restringido (RT16). No toca datos existentes: las experiencias anteriores quedan sin
 // certificado y el perfil muestra que está pendiente.
-export class AddExperienceCertificates1791200000000 implements MigrationInterface {
-  name = 'AddExperienceCertificates1791200000000';
+export class AddExperienceCertificates1791400000000 implements MigrationInterface {
+  name = 'AddExperienceCertificates1791400000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
