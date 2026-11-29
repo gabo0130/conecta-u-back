@@ -64,6 +64,9 @@ export function toCollaboratorProfileResponse(
     programId: collaborator.programId,
     semester: collaborator.semester,
     researchGroup: collaborator.researchGroup,
+    researchGroupId: collaborator.researchGroupId,
+    // v2.3 (F3): la foto se pide aparte (`GET …/photo`); la fecha sirve para no usar una vieja en caché.
+    photoUpdatedAt: collaborator.photoUpdatedAt,
     summary: collaborator.summary,
     profileUrl: collaborator.profileUrl,
     availabilityStatus: collaborator.availabilityStatus,

@@ -136,6 +136,7 @@ describe('Ajustes v2.2 (integración)', () => {
       objectives: 'Medir la calidad del agua',
       typeId: scenario.typeId,
       categoryId: scenario.categoryId,
+      knowledgeAreaIds: [scenario.knowledgeAreaId],
       deliverables: [{ name: 'Prototipo', scope: 'Primer sensor' }],
       executingEntity: 'UFPS',
       durationMonths: 12,

@@ -60,6 +60,10 @@ export function toCollaboratorEntity(
     programId: collaborator.programId,
     semester: collaborator.semester,
     researchGroup: collaborator.researchGroup,
+    researchGroupId: collaborator.researchGroupId,
+    photoKey: collaborator.photoKey,
+    photoMimeType: collaborator.photoMimeType,
+    photoUpdatedAt: collaborator.photoUpdatedAt,
     summary: collaborator.summary,
     profileUrl: collaborator.profileUrl,
     availabilityStatus:

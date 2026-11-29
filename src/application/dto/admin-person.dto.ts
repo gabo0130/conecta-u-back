@@ -17,7 +17,6 @@ import {
 import {
   COLLABORATOR_WEEKLY_HOURS,
   PERSON_NAME_MAX_LENGTH,
-  RESEARCH_GROUP_MAX_LENGTH,
   SEMESTER,
 } from '../../domain/entities/collaborator-limits';
 import {
@@ -26,6 +25,7 @@ import {
 } from '../../domain/entities/person-type.type';
 import { AccountPersonDto } from './register.dto';
 import { IsOptionalNonNull } from './validators/is-optional-non-null.decorator';
+import { IsOptionalResearchGroupId } from './validators/is-optional-research-group-id.decorator';
 import { IsOptionalText, IsRequiredText } from './validators/text.decorators';
 
 const EMAIL_MAX_LENGTH = 254;
@@ -50,8 +50,8 @@ export class AdminCreatePersonDto extends AccountPersonDto {
   @Max(SEMESTER.max)
   semester?: number | null;
 
-  @IsOptionalText(RESEARCH_GROUP_MAX_LENGTH)
-  researchGroup?: string | null;
+  @IsOptionalResearchGroupId()
+  researchGroupId?: string | null;
 
   @IsOptionalText()
   summary?: string | null;
@@ -91,8 +91,8 @@ export class AdminUpdatePersonProfileDto {
   @Max(SEMESTER.max)
   semester?: number | null;
 
-  @IsOptionalText(RESEARCH_GROUP_MAX_LENGTH)
-  researchGroup?: string | null;
+  @IsOptionalResearchGroupId()
+  researchGroupId?: string | null;
 
   @IsOptionalText()
   summary?: string | null;

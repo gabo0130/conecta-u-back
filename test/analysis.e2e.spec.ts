@@ -129,9 +129,11 @@ describe('Análisis con IA (integración)', () => {
           .post(analysisUrl())
           .auth(owner, { type: 'bearer' })
           .expect(409);
-        expect(response.body.message).toBe(
-          'Ya hay un análisis en curso para este proyecto.',
-        );
+        expect(response.body).toEqual({
+          statusCode: 409,
+          message: 'Ya hay un análisis en curso para este proyecto.',
+          code: 'ANALYSIS_IN_PROGRESS',
+        });
       } finally {
         // Cuenta para el límite diario: se borra para no afectar las pruebas siguientes.
         await ds.query('DELETE FROM project_analyses WHERE id = $1', [
@@ -317,6 +319,7 @@ describe('Análisis con IA (integración)', () => {
       .expect(409);
 
     expect(response.body.message).toMatch(/no cambió desde el último análisis/);
+    expect(response.body.code).toBe('ANALYSIS_UNCHANGED');
     const after = await app
       .get(DataSource)
       .query('SELECT count(*)::int AS n FROM project_analyses');
@@ -347,9 +350,11 @@ describe('Análisis con IA (integración)', () => {
       .auth(owner, { type: 'bearer' })
       .send({ force: true })
       .expect(409);
-    expect(response.body.message).toBe(
-      `Alcanzaste el máximo de ${MAX_ANALYSES_PER_DAY} análisis por día para este proyecto. Intenta de nuevo mañana.`,
-    );
+    expect(response.body).toEqual({
+      statusCode: 409,
+      message: `Alcanzaste el máximo de ${MAX_ANALYSES_PER_DAY} análisis por día para este proyecto. Intenta de nuevo mañana.`,
+      code: 'ANALYSIS_DAILY_LIMIT',
+    });
   });
 });
 
@@ -425,9 +430,12 @@ describe('Análisis con IA caída (integración, 503)', () => {
       .auth(owner, { type: 'bearer' })
       .expect(503);
 
-    expect(response.body.message).toBe(
-      'El servicio de análisis alcanzó su límite de uso por hoy. Intenta de nuevo más tarde.',
-    );
+    expect(response.body).toEqual({
+      statusCode: 503,
+      message:
+        'El servicio de análisis alcanzó su límite de uso por hoy. Intenta de nuevo más tarde.',
+      code: 'AI_QUOTA_EXHAUSTED',
+    });
     expect(await history()).toHaveLength(1);
   });
 });

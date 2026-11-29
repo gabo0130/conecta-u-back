@@ -99,6 +99,7 @@ export class TypeOrmCollaboratorRepository implements CollaboratorRepository {
       programId: data.programId,
       semester: data.semester ?? null,
       researchGroup: data.researchGroup ?? null,
+      researchGroupId: data.researchGroupId ?? null,
       summary: data.summary ?? null,
       profileUrl: data.profileUrl ?? null,
       availabilityStatus: data.availabilityStatus ?? 'DISPONIBLE',

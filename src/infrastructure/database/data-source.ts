@@ -9,6 +9,10 @@ import { PasswordResetTokenOrmEntity } from './typeorm/password-reset-token.orm-
 import { ExperienceOrmEntity } from './typeorm/experience.orm-entity';
 import { ImportRunOrmEntity } from './typeorm/import-run.orm-entity';
 import { ProgramOrmEntity } from './typeorm/program.orm-entity';
+import { DepartmentOrmEntity } from './typeorm/department.orm-entity';
+import { FacultyOrmEntity } from './typeorm/faculty.orm-entity';
+import { KnowledgeAreaOrmEntity } from './typeorm/knowledge-area.orm-entity';
+import { ResearchGroupOrmEntity } from './typeorm/research-group.orm-entity';
 import { ProjectCategoryOrmEntity } from './typeorm/project-category.orm-entity';
 import { ProjectTypeOrmEntity } from './typeorm/project-type.orm-entity';
 import { ProjectOrmEntity } from './typeorm/project.orm-entity';
@@ -26,7 +30,11 @@ export const AppDataSource = new DataSource({
   url: process.env.DATABASE_URL,
   entities: [
     UserOrmEntity,
+    FacultyOrmEntity,
+    DepartmentOrmEntity,
     ProgramOrmEntity,
+    ResearchGroupOrmEntity,
+    KnowledgeAreaOrmEntity,
     CollaboratorOrmEntity,
     SkillOrmEntity,
     CollaboratorSkillOrmEntity,

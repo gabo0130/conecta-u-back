@@ -18,8 +18,9 @@ import type { AnalysisInput } from '../../domain/repositories/project-analyzer.i
  * duración del proyecto. Sin límites de largo para el resumen y la descripción ni «propón menos
  * perfiles»: en la comparación del 19/11 esas dos reglas hacían que Claude propusiera la mitad
  * de los perfiles (un solo perfil en proyectos que necesitaban varios).
+ * v4 (v2.3, F2): las áreas de conocimiento asociadas reemplazan al programa.
  */
-export const ANALYSIS_PROMPT_VERSION = 'v3';
+export const ANALYSIS_PROMPT_VERSION = 'v4';
 
 /** Qué significa cada tipo (v2.2, E6). Los valores del enum no cambian, solo su descripción. */
 export const SKILL_TYPE_DESCRIPTIONS: Record<SkillType, string> = {
@@ -121,7 +122,9 @@ export function buildAnalysisPrompt({
     ...project.type.fields.map((field) => `- ${field.label}: ${field.value}`),
     `Categoría: ${project.category}`,
   ];
-  if (project.program) lines.push(`Programa: ${project.program}`);
+  if (project.knowledgeAreas.length > 0) {
+    lines.push(`Áreas de conocimiento: ${project.knowledgeAreas.join(', ')}`);
+  }
   if (project.durationMonths) {
     lines.push(`Duración: ${project.durationMonths} meses`);
   }

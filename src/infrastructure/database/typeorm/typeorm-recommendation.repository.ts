@@ -95,6 +95,21 @@ export class TypeOrmRecommendationRepository implements RecommendationRepository
     return rows.map(toView);
   }
 
+  async isRecommendedToLeader(
+    collaboratorId: string,
+    leaderId: string,
+  ): Promise<boolean> {
+    const rows: unknown[] = await this.repository.manager.query(
+      `SELECT 1 FROM recommendations r
+       JOIN required_profiles rp ON rp.id = r."requiredProfileId" AND rp.active
+       JOIN projects p ON p.id = rp."projectId"
+       WHERE r."collaboratorId" = $1 AND p."leaderId" = $2
+       LIMIT 1`,
+      [collaboratorId, leaderId],
+    );
+    return rows.length > 0;
+  }
+
   async findViewById(id: string): Promise<RecommendationView | null> {
     const row = await this.baseQuery()
       .where('recommendation.id = :id', { id })
@@ -140,6 +155,7 @@ function toView(row: RecommendationOrmEntity): RecommendationView {
       availabilityStatus: collaborator.availabilityStatus as AvailabilityStatus,
       weeklyHours: collaborator.weeklyHours,
       hasUser: collaborator.userId !== null,
+      photoUpdatedAt: collaborator.photoUpdatedAt,
     },
   };
 }

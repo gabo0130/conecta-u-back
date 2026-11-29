@@ -11,10 +11,13 @@ import {
 } from '../../domain/entities/person-identification';
 import type { CollaboratorRepository } from '../../domain/repositories/collaborator.repository.interface';
 import type { ProgramRepository } from '../../domain/repositories/program.repository.interface';
+import type { AcademicStructureRepository } from '../../domain/repositories/academic-structure.repository.interface';
 import {
+  ACADEMIC_STRUCTURE_REPOSITORY,
   COLLABORATOR_REPOSITORY,
   PROGRAM_REPOSITORY,
 } from '../../shared/interfaces/tokens';
+import { resolveResearchGroup } from '../support/academic-structure';
 import { AdminCreatePersonDto } from '../dto/admin-person.dto';
 import { findProgramOrFail } from '../support/catalog-references';
 import { DOCUMENT_BELONGS_TO_OTHER } from '../support/person-document';
@@ -36,6 +39,8 @@ export class AdminCreatePersonUseCase {
     @Inject(PROGRAM_REPOSITORY)
     private readonly programRepository: ProgramRepository,
     private readonly getCollaborator: AdminGetCollaboratorUseCase,
+    @Inject(ACADEMIC_STRUCTURE_REPOSITORY)
+    private readonly academicStructure: AcademicStructureRepository,
   ) {}
 
   async execute(data: AdminCreatePersonDto) {
@@ -57,9 +62,15 @@ export class AdminCreatePersonUseCase {
     }
     await findProgramOrFail(this.programRepository, data.programId);
 
-    const { dataConsent, ...person } = data;
+    const { dataConsent, researchGroupId, ...person } = data;
+    const researchGroup = await resolveResearchGroup(
+      this.academicStructure,
+      data.programId,
+      researchGroupId,
+    );
     const created = await this.collaboratorRepository.create({
       ...person,
+      ...researchGroup,
       userId: null,
       source: 'ADMIN',
       ...(dataConsent !== undefined ? consentFields(dataConsent) : {}),

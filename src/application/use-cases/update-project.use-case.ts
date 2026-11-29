@@ -5,13 +5,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { ProjectEntity } from '../../domain/entities/project.entity';
-import type { ProgramRepository } from '../../domain/repositories/program.repository.interface';
+import type { KnowledgeAreaRepository } from '../../domain/repositories/knowledge-area.repository.interface';
 import type { ProjectCategoryRepository } from '../../domain/repositories/project-category.repository.interface';
 import type { ProjectTypeRepository } from '../../domain/repositories/project-type.repository.interface';
 import type { ProjectRepository } from '../../domain/repositories/project.repository.interface';
 import type { SkillRepository } from '../../domain/repositories/skill.repository.interface';
 import {
-  PROGRAM_REPOSITORY,
+  KNOWLEDGE_AREA_REPOSITORY,
   PROJECT_CATEGORY_REPOSITORY,
   PROJECT_REPOSITORY,
   PROJECT_TYPE_REPOSITORY,
@@ -21,7 +21,7 @@ import { pickDefined } from '../../shared/utils/pick-defined';
 import { UpdateProjectDto } from '../dto/update-project.dto';
 import {
   assertSkillsExist,
-  findProgramOrFail,
+  assertKnowledgeAreasExist,
   findProjectCategoryOrFail,
   findProjectTypeOrFail,
 } from '../support/catalog-references';
@@ -37,8 +37,8 @@ export class UpdateProjectUseCase {
     private readonly projectTypeRepository: ProjectTypeRepository,
     @Inject(PROJECT_CATEGORY_REPOSITORY)
     private readonly projectCategoryRepository: ProjectCategoryRepository,
-    @Inject(PROGRAM_REPOSITORY)
-    private readonly programRepository: ProgramRepository,
+    @Inject(KNOWLEDGE_AREA_REPOSITORY)
+    private readonly knowledgeAreaRepository: KnowledgeAreaRepository,
     @Inject(SKILL_REPOSITORY)
     private readonly skillRepository: SkillRepository,
   ) {}
@@ -85,10 +85,10 @@ export class UpdateProjectUseCase {
         data.categoryId,
       );
     }
-    // `programId: null` quita el programa del proyecto; solo se valida un id real.
-    if (data.programId) {
-      await findProgramOrFail(this.programRepository, data.programId);
-    }
+    await assertKnowledgeAreasExist(
+      this.knowledgeAreaRepository,
+      data.knowledgeAreaIds,
+    );
     await assertSkillsExist(this.skillRepository, data.knownSkillIds);
   }
 }

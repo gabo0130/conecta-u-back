@@ -14,6 +14,7 @@ export interface CreateCollaboratorRepositoryDto {
   programId: string;
   semester?: number | null;
   researchGroup?: string | null;
+  researchGroupId?: string | null;
   summary?: string | null;
   profileUrl?: string | null;
   availabilityStatus?: AvailabilityStatus;
@@ -39,6 +40,10 @@ export interface UpdateCollaboratorRepositoryDto {
   programId?: string;
   semester?: number | null;
   researchGroup?: string | null;
+  researchGroupId?: string | null;
+  photoKey?: string | null;
+  photoMimeType?: string | null;
+  photoUpdatedAt?: Date | null;
   summary?: string | null;
   profileUrl?: string | null;
   availabilityStatus?: AvailabilityStatus;

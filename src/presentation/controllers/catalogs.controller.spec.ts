@@ -10,6 +10,9 @@ describe('CatalogsController', () => {
   const proposeSkillUseCase = mockUseCase();
   const listProjectTypesUseCase = mockUseCase();
   const listProjectCategoriesUseCase = mockUseCase();
+  const academicStructure = mockUseCase();
+  const researchGroups = { list: jest.fn() };
+  const knowledgeAreas = { list: jest.fn() };
 
   const controller = new CatalogsController(
     listProgramsUseCase as never,
@@ -17,10 +20,25 @@ describe('CatalogsController', () => {
     proposeSkillUseCase as never,
     listProjectTypesUseCase as never,
     listProjectCategoriesUseCase as never,
+    academicStructure as never,
+    researchGroups as never,
+    knowledgeAreas as never,
   );
 
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  it('exposes only the active academic structure and knowledge areas (v2.3)', () => {
+    void controller.getAcademicStructure();
+    expect(academicStructure.execute).toHaveBeenCalledWith();
+    void controller.listResearchGroups({ programId: 'program-1' });
+    expect(researchGroups.list).toHaveBeenCalledWith({
+      programId: 'program-1',
+      onlyActive: true,
+    });
+    void controller.listKnowledgeAreas();
+    expect(knowledgeAreas.list).toHaveBeenCalledWith(true);
   });
 
   it('delegates listPrograms to use case', () => {

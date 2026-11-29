@@ -12,10 +12,13 @@ import {
   type SeedSkill,
 } from './seed-data/ufps-career-skills';
 import { AppDataSource } from './data-source';
+import {
+  seedAcademicStructure,
+  type SeedProgram,
+} from './seed-academic-structure';
 import { CollaboratorOrmEntity } from './typeorm/collaborator.orm-entity';
 import { CollaboratorSkillOrmEntity } from './typeorm/collaborator-skill.orm-entity';
 import { ExperienceOrmEntity } from './typeorm/experience.orm-entity';
-import { ProgramOrmEntity } from './typeorm/program.orm-entity';
 import { ProjectCategoryOrmEntity } from './typeorm/project-category.orm-entity';
 import { ProjectTypeOrmEntity } from './typeorm/project-type.orm-entity';
 import { ProjectOrmEntity } from './typeorm/project.orm-entity';
@@ -27,12 +30,6 @@ const PASSWORD = 'Test1234!';
 // ---------------------------------------------------------------------------
 // Catálogos
 // ---------------------------------------------------------------------------
-
-interface SeedProgram {
-  code: string;
-  name: string;
-  faculty: string;
-}
 
 // Catálogo oficial de pregrado (https://ww2.ufps.edu.co/universidad/perfiles/aspirantes/952).
 // `DGR` (Diseño Gráfico) y `EST` (Estadística) ya estaban sembrados pero no aparecen en esa
@@ -685,7 +682,7 @@ const COLLABORATORS: SeedCollaborator[] = [
     personType: 'ESTUDIANTE',
     programCode: 'ISI',
     semester: 7,
-    researchGroup: 'Semillero de Software · Grupo A',
+    researchGroup: 'Semillero de Software',
     availabilityStatus: 'DISPONIBLE',
     weeklyHours: 12,
     skills: [
@@ -740,7 +737,7 @@ const COLLABORATORS: SeedCollaborator[] = [
     personType: 'ESTUDIANTE',
     programCode: 'ISI',
     semester: 8,
-    researchGroup: 'Semillero de Datos · Grupo B',
+    researchGroup: 'Semillero de Datos',
     availabilityStatus: 'DISPONIBLE',
     weeklyHours: 10,
     skills: [
@@ -807,7 +804,7 @@ const COLLABORATORS: SeedCollaborator[] = [
     personType: 'ESTUDIANTE',
     programCode: 'DGR',
     semester: 6,
-    researchGroup: 'Semillero de Innovación · Grupo C',
+    researchGroup: 'Semillero de Innovación',
     availabilityStatus: 'PARCIAL',
     weeklyHours: 5,
     skills: [
@@ -852,7 +849,7 @@ const COLLABORATORS: SeedCollaborator[] = [
     personType: 'ESTUDIANTE',
     programCode: 'EST',
     semester: 9,
-    researchGroup: 'Semillero de Datos · Grupo B',
+    researchGroup: 'Semillero de Datos',
     availabilityStatus: 'DISPONIBLE',
     weeklyHours: 10,
     skills: [
@@ -901,7 +898,7 @@ const COLLABORATORS: SeedCollaborator[] = [
     personType: 'ESTUDIANTE',
     programCode: 'IEL',
     semester: 7,
-    researchGroup: 'Semillero de Investigación · Grupo D',
+    researchGroup: 'Semillero de Investigación',
     availabilityStatus: 'DISPONIBLE',
     weeklyHours: 8,
     skills: [
@@ -948,7 +945,7 @@ const COLLABORATORS: SeedCollaborator[] = [
     personType: 'ESTUDIANTE',
     programCode: 'ISI',
     semester: 5,
-    researchGroup: 'Semillero de Software · Grupo A',
+    researchGroup: 'Semillero de Software',
     availabilityStatus: 'NO_DISPONIBLE',
     weeklyHours: 0,
     skills: [
@@ -979,7 +976,7 @@ const COLLABORATORS: SeedCollaborator[] = [
     personType: 'ESTUDIANTE',
     programCode: 'IIN',
     semester: 8,
-    researchGroup: 'Semillero de Investigación · Grupo D',
+    researchGroup: 'Semillero de Investigación',
     availabilityStatus: 'PARCIAL',
     weeklyHours: 5,
     skills: [
@@ -1041,7 +1038,8 @@ interface SeedProject {
   objectives: string;
   typeCode: string;
   categoryName: string;
-  programCode?: string;
+  /** v2.3 (F2): áreas de conocimiento asociadas (nombres del catálogo OCDE). */
+  knowledgeAreas: string[];
   typeData: Record<string, unknown>;
   knownSkills: string[];
   deliverables: SeedDeliverable[];
@@ -1058,7 +1056,10 @@ const PROJECTS: SeedProject[] = [
       'Digitalizar reservas, registrar préstamos de equipos y generar reportes de uso para la coordinación.',
     typeCode: 'INVESTIGACION',
     categoryName: 'Desarrollo de software',
-    programCode: 'ISI',
+    knowledgeAreas: [
+      'Ingeniería eléctrica, electrónica e informática',
+      'Ciencias de la computación y de la información',
+    ],
     typeData: { grupoInvestigacion: 'Grupo de Investigación GIS' },
     knownSkills: ['React', 'NestJS', 'PostgreSQL'],
     deliverables: [
@@ -1079,7 +1080,7 @@ const PROJECTS: SeedProject[] = [
       'Instalar sensores, analizar datos de conservación y proponer alertas tempranas.',
     typeCode: 'INVESTIGACION',
     categoryName: 'Automatización y control',
-    programCode: 'IEL',
+    knowledgeAreas: ['Ingeniería eléctrica, electrónica e informática'],
     typeData: { grupoInvestigacion: 'Semillero de Investigación' },
     knownSkills: ['IoT', 'Arduino', 'Python'],
     deliverables: [
@@ -1099,7 +1100,7 @@ const PROJECTS: SeedProject[] = [
       'Centralizar solicitudes, agendar visitas y registrar evidencias y asistentes.',
     typeCode: 'EXTENSION',
     categoryName: 'Innovación social',
-    programCode: 'IIN',
+    knowledgeAreas: ['Ingeniería y tecnología', 'Economía y negocios'],
     typeData: { entidadAliada: 'Cámara de Comercio' },
     knownSkills: ['Next.js'],
     deliverables: [
@@ -1116,7 +1117,10 @@ const PROJECTS: SeedProject[] = [
       'Consolidar datos institucionales y visualizarlos para apoyar la toma de decisiones.',
     typeCode: 'CURSO',
     categoryName: 'Analítica de datos',
-    programCode: 'ISI',
+    knowledgeAreas: [
+      'Ingeniería eléctrica, electrónica e informática',
+      'Ciencias de la computación y de la información',
+    ],
     typeData: {
       asignatura: 'Seminario Integrador III',
       docente: 'Mario Quintero',
@@ -1134,7 +1138,7 @@ const PROJECTS: SeedProject[] = [
       'Reducir tiempos de desplazamiento y costos con un modelo de rutas basado en datos.',
     typeCode: 'INTERDISCIPLINARIO',
     categoryName: 'Automatización y control',
-    programCode: 'IIN',
+    knowledgeAreas: ['Ingeniería y tecnología', 'Economía y negocios'],
     typeData: { programasInvolucrados: 'Ing. Industrial, Ing. de Sistemas' },
     knownSkills: ['Python', 'Lean Manufacturing'],
     deliverables: [
@@ -1162,7 +1166,6 @@ async function seed() {
   const passwordHash = await bcrypt.hash(PASSWORD, 10);
 
   const users = AppDataSource.getRepository(UserOrmEntity);
-  const programs = AppDataSource.getRepository(ProgramOrmEntity);
   const skills = AppDataSource.getRepository(SkillOrmEntity);
   const collaborators = AppDataSource.getRepository(CollaboratorOrmEntity);
   const collaboratorSkills = AppDataSource.getRepository(
@@ -1206,16 +1209,11 @@ async function seed() {
     }
   };
 
-  // Programas
-  const programIdByCode = new Map<string, string>();
-  for (const program of PROGRAMS) {
-    let entity = await programs.findOne({ where: { code: program.code } });
-    if (!entity) {
-      entity = await programs.save(programs.create(program));
-      counters.programs++;
-    }
-    programIdByCode.set(program.code, entity.id);
-  }
+  // Estructura académica (v2.3, F1): facultades, departamentos, programas y semilleros o
+  // grupos; y áreas de conocimiento OCDE (F2).
+  const academic = await seedAcademicStructure(AppDataSource, PROGRAMS);
+  const { programIdByCode } = academic;
+  counters.programs += academic.counters.programs;
 
   // Catálogo de habilidades
   const skillIdByName = new Map<string, string>();
@@ -1350,6 +1348,10 @@ async function seed() {
           personType: 'DOCENTE',
           programId: programIdByCode.get('ISI'),
           researchGroup: 'Grupo de Investigación GIS',
+          researchGroupId: academic.researchGroupId(
+            'ISI',
+            'Grupo de Investigación GIS',
+          ),
           summary: 'Docente investigadora, líder de proyectos de software.',
           availabilityStatus: 'DISPONIBLE',
           weeklyHours: 5,
@@ -1393,6 +1395,10 @@ async function seed() {
         programId: programIdByCode.get(data.programCode),
         semester: data.semester ?? null,
         researchGroup: data.researchGroup ?? null,
+        researchGroupId: academic.researchGroupId(
+          data.programCode,
+          data.researchGroup,
+        ),
         summary: data.summary ?? null,
         availabilityStatus: data.availabilityStatus,
         weeklyHours: data.weeklyHours,
@@ -1504,9 +1510,10 @@ async function seed() {
         objectives: project.objectives,
         typeId: projectTypeIdByCode.get(project.typeCode),
         categoryId: projectCategoryIdByName.get(project.categoryName),
-        programId: project.programCode
-          ? programIdByCode.get(project.programCode)
-          : null,
+        knowledgeAreas: project.knowledgeAreas
+          .map((name) => academic.knowledgeAreaIdByName.get(name))
+          .filter((id): id is string => Boolean(id))
+          .map((id) => ({ id })),
         typeData: project.typeData,
         knownSkills,
         deliverables: project.deliverables,
@@ -1517,7 +1524,8 @@ async function seed() {
   }
 
   console.log(
-    `Seed completado: ${counters.programs} programas, ${counters.skills} habilidades, ` +
+    `Seed completado: ${counters.programs} programas, ${academic.counters.researchGroups} semilleros o grupos, ` +
+      `${academic.counters.knowledgeAreas} áreas de conocimiento, ${counters.skills} habilidades, ` +
       `${counters.projectTypes} tipos y ${counters.projectCategories} categorías de proyecto, ` +
       `${counters.users} usuarios, ${counters.collaborators} perfiles de colaborador y ` +
       `${counters.projects} proyectos nuevos; ${counters.templateFields} campos de plantilla v2.1 y ` +

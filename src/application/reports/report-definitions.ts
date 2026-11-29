@@ -55,7 +55,11 @@ const projects: ReportDefinition<ProjectReportRow> = {
     { header: 'Proyecto', value: (x) => x.title, width: 40 },
     { header: 'Tipo', value: (x) => x.type },
     { header: 'Categoría', value: (x) => x.category },
-    { header: 'Programa', value: (x) => x.program },
+    {
+      header: 'Áreas de conocimiento',
+      value: (x) => x.knowledgeAreas,
+      width: 36,
+    },
     { header: 'Estado', value: (x) => labelOf(x.status) },
     { header: 'Líder', value: (x) => x.leader, width: 26 },
     { header: 'Entidad ejecutora', value: (x) => x.executingEntity, width: 26 },

@@ -17,10 +17,11 @@ const CERTIFIED_TYPES = `('LABORAL','PRACTICA','DOCENCIA')`;
 
 /**
  * Condiciones de los filtros con parámetros posicionales: un filtro vacío (`NULL`) no restringe.
- * Proyecto: $n desde, $n+1 hasta, $n+2 tipo, $n+3 categoría. Persona: $n programa, $n+1 tipo.
+ * Proyecto: $n desde, $n+1 hasta, $n+2 tipo, $n+3 categoría, $n+4 área de conocimiento (un área
+ * incluye sus subáreas; v2.3, F2). Persona: $n programa, $n+1 tipo.
  */
 const projectWhere = (alias: string, n: number) =>
-  `($${n}::timestamptz IS NULL OR ${alias}."createdAt" >= $${n}) AND ($${n + 1}::timestamptz IS NULL OR ${alias}."createdAt" < $${n + 1}) AND ($${n + 2}::uuid IS NULL OR ${alias}."typeId" = $${n + 2}) AND ($${n + 3}::uuid IS NULL OR ${alias}."categoryId" = $${n + 3})`;
+  `($${n}::timestamptz IS NULL OR ${alias}."createdAt" >= $${n}) AND ($${n + 1}::timestamptz IS NULL OR ${alias}."createdAt" < $${n + 1}) AND ($${n + 2}::uuid IS NULL OR ${alias}."typeId" = $${n + 2}) AND ($${n + 3}::uuid IS NULL OR ${alias}."categoryId" = $${n + 3}) AND ($${n + 4}::uuid IS NULL OR EXISTS (SELECT 1 FROM project_knowledge_areas pka JOIN knowledge_areas ka ON ka.id = pka."knowledgeAreaId" WHERE pka."projectId" = ${alias}.id AND (ka.id = $${n + 4} OR ka."parentId" = $${n + 4})))`;
 const personWhere = (alias: string, n: number) =>
   `($${n}::uuid IS NULL OR ${alias}."programId" = $${n}) AND ($${n + 1}::text IS NULL OR ${alias}."personType"::text = $${n + 1})`;
 
@@ -29,6 +30,7 @@ const projectParams = (filters: StatsFilters) => [
   filters.to ?? null,
   filters.projectTypeId ?? null,
   filters.categoryId ?? null,
+  filters.knowledgeAreaId ?? null,
 ];
 const personParams = (filters: StatsFilters) => [
   filters.programId ?? null,
@@ -36,7 +38,7 @@ const personParams = (filters: StatsFilters) => [
 ];
 
 // Oferta: personas activas y con autorización (las mismas que se recomiendan) que cumplen los
-// filtros de persona ($1, $2). Demanda: perfiles activos de proyectos que cumplen los de proyecto ($3–$6).
+// filtros de persona ($1, $2). Demanda: perfiles activos de proyectos que cumplen los de proyecto ($3–$7).
 const SKILL_BALANCE_SQL = `
   WITH offered AS (
     SELECT cs."skillId", COUNT(DISTINCT cs."collaboratorId")::int AS n
@@ -104,10 +106,12 @@ export class TypeOrmReportingRepository implements ReportingRepository {
       byStatus,
       byType,
       byCategory,
+      byKnowledgeArea,
       people,
       byPersonType,
       bySource,
       byProgram,
+      byFaculty,
       availability,
       byAvailability,
       users,
@@ -119,7 +123,7 @@ export class TypeOrmReportingRepository implements ReportingRepository {
       invitations,
     ] = await Promise.all([
       this.one<{ total: string; recent: string }>(
-        `SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE p."createdAt" >= $5) AS recent
+        `SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE p."createdAt" >= $6) AS recent
          FROM projects p WHERE ${projectWhere('p', 1)}`,
         [...project, since],
       ),
@@ -141,6 +145,17 @@ export class TypeOrmReportingRepository implements ReportingRepository {
          FROM project_categories c LEFT JOIN projects p ON p."categoryId" = c.id AND ${projectWhere('p', 1)}
          WHERE $4::uuid IS NULL OR c.id = $4
          GROUP BY c.id ORDER BY count DESC, c.name`,
+        project,
+      ),
+      // v2.3 (F2): proyectos por área de conocimiento principal (sus subáreas cuentan en ella).
+      this.counts(
+        `SELECT a.id::text AS key, a.name AS label, COUNT(DISTINCT p.id) AS count
+         FROM knowledge_areas a
+         JOIN knowledge_areas s ON s.id = a.id OR s."parentId" = a.id
+         JOIN project_knowledge_areas pka ON pka."knowledgeAreaId" = s.id
+         JOIN projects p ON p.id = pka."projectId" AND ${projectWhere('p', 1)}
+         WHERE a."parentId" IS NULL
+         GROUP BY a.id ORDER BY count DESC, a.name`,
         project,
       ),
       this.one<Record<string, string>>(
@@ -169,6 +184,17 @@ export class TypeOrmReportingRepository implements ReportingRepository {
          FROM collaborators c JOIN programs p ON p.id = c."programId"
          WHERE c.active AND ${personWhere('c', 1)}
          GROUP BY p.id ORDER BY count DESC, p.name LIMIT ${TOP}`,
+        person,
+      ),
+      // v2.3 (F1): personas por facultad (programa → departamento → facultad).
+      this.counts(
+        `SELECT f.id::text AS key, f.name AS label, COUNT(*) AS count
+         FROM collaborators c
+         JOIN programs p ON p.id = c."programId"
+         JOIN departments d ON d.id = p."departmentId"
+         JOIN faculties f ON f.id = d."facultyId"
+         WHERE c.active AND ${personWhere('c', 1)}
+         GROUP BY f.id ORDER BY count DESC, f.name`,
         person,
       ),
       this.one<{ avg: string | null; total: string | null }>(
@@ -234,6 +260,7 @@ export class TypeOrmReportingRepository implements ReportingRepository {
         byStatus,
         byType,
         byCategory,
+        byKnowledgeArea,
       },
       people: {
         total: num(people.total),
@@ -244,6 +271,7 @@ export class TypeOrmReportingRepository implements ReportingRepository {
         byPersonType,
         bySource,
         byProgram,
+        byFaculty,
       },
       availability: {
         byStatus: byAvailability,
@@ -310,7 +338,9 @@ export class TypeOrmReportingRepository implements ReportingRepository {
 
   async projectRows(): Promise<ProjectReportRow[]> {
     const rows = await this.query<ProjectReportRow>(
-      `SELECT p.title, t.name AS type, c.name AS category, pr.name AS program,
+      `SELECT p.title, t.name AS type, c.name AS category,
+              (SELECT string_agg(ka.name, ', ' ORDER BY ka.name) FROM project_knowledge_areas pka
+                 JOIN knowledge_areas ka ON ka.id = pka."knowledgeAreaId" WHERE pka."projectId" = p.id) AS "knowledgeAreas",
               p.status::text AS status, u."fullName" AS leader,
               p."executingEntity", p."sponsorEntity", p."durationMonths",
               (SELECT COUNT(*) FROM deliverables d WHERE d."projectId" = p.id)::int AS deliverables,
@@ -322,7 +352,6 @@ export class TypeOrmReportingRepository implements ReportingRepository {
        FROM projects p
        JOIN project_types t ON t.id = p."typeId"
        JOIN project_categories c ON c.id = p."categoryId"
-       LEFT JOIN programs pr ON pr.id = p."programId"
        JOIN users u ON u.id = p."leaderId"
        ORDER BY p."createdAt" DESC`,
     );

@@ -27,6 +27,11 @@ export class StatsQueryDto {
   @IsUUID('all', { message: 'categoryId no es válido' })
   categoryId?: string;
 
+  /** v2.3 (F2): proyectos de un área de conocimiento (con sus subáreas). */
+  @IsOptional()
+  @IsUUID('all', { message: 'knowledgeAreaId no es válido' })
+  knowledgeAreaId?: string;
+
   @IsOptional()
   @IsUUID('all', { message: 'programId no es válido' })
   programId?: string;

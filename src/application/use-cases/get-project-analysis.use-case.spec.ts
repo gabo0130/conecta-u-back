@@ -17,7 +17,7 @@ const projectInput = {
   objectives: 'Objetivos',
   type: { name: 'Curso', fields: [] },
   category: 'Desarrollo',
-  program: null,
+  knowledgeAreas: [],
   durationMonths: null,
   deliverables: [],
   knownSkills: [],

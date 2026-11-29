@@ -25,6 +25,8 @@ export interface PlatformStats {
     byStatus: CountBy[];
     byType: CountBy[];
     byCategory: CountBy[];
+    /** v2.3 (F2): por área de conocimiento principal. */
+    byKnowledgeArea: CountBy[];
   };
   people: {
     total: number;
@@ -35,6 +37,8 @@ export interface PlatformStats {
     byPersonType: CountBy[];
     bySource: CountBy[];
     byProgram: CountBy[];
+    /** v2.3 (F1): por facultad del programa de la persona. */
+    byFaculty: CountBy[];
   };
   availability: {
     byStatus: CountBy[];
@@ -66,7 +70,8 @@ export interface ProjectReportRow {
   title: string;
   type: string;
   category: string;
-  program: string | null;
+  /** v2.3 (F2): áreas de conocimiento separadas por coma. */
+  knowledgeAreas: string | null;
   status: string;
   leader: string;
   executingEntity: string | null;
@@ -134,6 +139,8 @@ export interface StatsFilters {
   to?: Date;
   projectTypeId?: string;
   categoryId?: string;
+  /** v2.3 (F2): área de conocimiento del proyecto (un área incluye sus subáreas). */
+  knowledgeAreaId?: string;
   programId?: string;
   personType?: PersonType;
 }

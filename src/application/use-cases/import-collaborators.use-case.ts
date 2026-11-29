@@ -9,6 +9,7 @@ import {
 } from '../../domain/repositories/collaborator-workbook.interface';
 import type { CollaboratorRepository } from '../../domain/repositories/collaborator.repository.interface';
 import type { ImportRunRepository } from '../../domain/repositories/import-run.repository.interface';
+import type { AcademicStructureRepository } from '../../domain/repositories/academic-structure.repository.interface';
 import type { ProgramRepository } from '../../domain/repositories/program.repository.interface';
 import type {
   TransactionalRepositories,
@@ -24,6 +25,7 @@ import {
   COLLABORATOR_WORKBOOK_READER,
   IMPORT_RUN_REPOSITORY,
   PROGRAM_REPOSITORY,
+  ACADEMIC_STRUCTURE_REPOSITORY,
   UNIT_OF_WORK,
 } from '../../shared/interfaces/tokens';
 import { AppLoggerService } from '../../shared/logging/logger.service';
@@ -59,6 +61,10 @@ interface CollaboratorImport {
   row: number;
   collaborator: ParsedCollaborator;
   programId: string;
+  /** v2.3 (F1): semillero o grupo del catálogo que coincide con el texto del Excel. */
+  researchGroupId: string | null;
+  /** El texto no coincide con ningún semillero o grupo del programa: se guarda sin vínculo. */
+  researchGroupWarning: string | null;
   skills: ValidRow<ParsedSkill>[];
   experience: ValidRow<ParsedExperience>[];
   /** Filas hijas inválidas: se informan solo si el colaborador se guarda. */
@@ -106,6 +112,8 @@ export class ImportCollaboratorsUseCase {
     private readonly importRunRepository: ImportRunRepository,
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
     appLogger: AppLoggerService,
+    @Inject(ACADEMIC_STRUCTURE_REPOSITORY)
+    private readonly academicStructure: AcademicStructureRepository,
   ) {
     this.logger = appLogger.forContext(ImportCollaboratorsUseCase.name);
   }
@@ -185,6 +193,9 @@ export class ImportCollaboratorsUseCase {
       personKeys(prepared.value.collaborator),
       saved.proposedSkills,
     );
+    if (prepared.value.researchGroupWarning) {
+      context.report.warn(prepared.value.researchGroupWarning);
+    }
   }
 
   /** Valida la fila y sus filas hijas sin escribir nada. */
@@ -218,7 +229,7 @@ export class ImportCollaboratorsUseCase {
       value: {
         row,
         collaborator: parsed.value,
-        programId: resolved.value.programId,
+        ...resolved.value,
         skills: validRows(
           rowsOf(context.skillRows, parsed.value),
           parseSkillRow,
@@ -239,7 +250,14 @@ export class ImportCollaboratorsUseCase {
   /** Resuelve el programa y confirma que el correo es nuevo antes de abrir la transacción. */
   private async resolveNewCollaborator(
     collaborator: ParsedCollaborator,
-  ): Promise<ParseResult<{ programId: string }>> {
+  ): Promise<
+    ParseResult<
+      Pick<
+        CollaboratorImport,
+        'programId' | 'researchGroupId' | 'researchGroupWarning'
+      >
+    >
+  > {
     const program = await this.programRepository.findByCodeOrName(
       collaborator.program,
     );
@@ -260,7 +278,36 @@ export class ImportCollaboratorsUseCase {
         reason: 'El documento ya existe en la base de datos',
       };
     }
-    return { ok: true, value: { programId: program.id } };
+    return {
+      ok: true,
+      value: {
+        programId: program.id,
+        ...(await this.matchResearchGroup(program.id, collaborator)),
+      },
+    };
+  }
+
+  /** v2.3 (F1): el semillero o grupo del Excel se busca en el catálogo del programa. */
+  private async matchResearchGroup(
+    programId: string,
+    { researchGroup, email }: ParsedCollaborator,
+  ): Promise<
+    Pick<CollaboratorImport, 'researchGroupId' | 'researchGroupWarning'>
+  > {
+    if (!researchGroup) {
+      return { researchGroupId: null, researchGroupWarning: null };
+    }
+    const group = await this.academicStructure.findResearchGroupByName(
+      programId,
+      researchGroup,
+    );
+    if (group?.active) {
+      return { researchGroupId: group.id, researchGroupWarning: null };
+    }
+    return {
+      researchGroupId: null,
+      researchGroupWarning: `${email}: el semillero o grupo "${researchGroup}" no está en el catálogo de su programa; se guardó sin vínculo`,
+    };
   }
 
   private async save(data: CollaboratorImport): Promise<SaveContext | null> {
@@ -288,7 +335,7 @@ export class ImportCollaboratorsUseCase {
 
   private async createCollaborator(
     repositories: TransactionalRepositories,
-    { collaborator, programId }: CollaboratorImport,
+    { collaborator, programId, researchGroupId }: CollaboratorImport,
   ): Promise<string> {
     const { id } = await repositories.collaborators.create({
       email: collaborator.email,
@@ -298,6 +345,7 @@ export class ImportCollaboratorsUseCase {
       programId,
       semester: collaborator.semester,
       researchGroup: collaborator.researchGroup,
+      researchGroupId,
       summary: collaborator.summary,
       profileUrl: collaborator.profileUrl,
       availabilityStatus: collaborator.availabilityStatus,

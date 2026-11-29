@@ -7,8 +7,8 @@ import {
 import type { AnalysisInput } from '../../domain/repositories/project-analyzer.interface';
 
 describe('gemini-prompt', () => {
-  it('is v3: the version changes whenever the text changes (RNF8)', () => {
-    expect(ANALYSIS_PROMPT_VERSION).toBe('v3');
+  it('is v4: the version changes whenever the text changes (RNF8)', () => {
+    expect(ANALYSIS_PROMPT_VERSION).toBe('v4');
   });
 
   it('defines the levels, the importance and what to do with little information (IA-08)', () => {
@@ -57,7 +57,7 @@ describe('gemini-prompt', () => {
         objectives: 'Objetivos',
         type: { name: 'Investigación', fields: [] },
         category: 'Ambiental',
-        program: null,
+        knowledgeAreas: [],
         deliverables: [],
         knownSkills: [{ name: 'Python', type: 'CONOCIMIENTO' }],
       },
@@ -85,7 +85,7 @@ describe('buildAnalysisPrompt v3', () => {
         objectives: 'Objetivos',
         type: { name: 'Curso', fields: [] },
         category: 'Ambiental',
-        program: null,
+        knowledgeAreas: [],
         durationMonths,
         deliverables: [],
         knownSkills: [],

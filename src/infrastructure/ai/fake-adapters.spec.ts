@@ -14,7 +14,7 @@ const input: AnalysisInput = {
       fields: [{ label: 'Asignatura', value: 'Seminario III' }],
     },
     category: 'Desarrollo de software',
-    program: 'Ingeniería de Sistemas',
+    knowledgeAreas: [],
     durationMonths: null,
     deliverables: [{ name: 'PMV', scope: 'Reserva básica' }],
     knownSkills: [{ name: 'React', type: 'CONOCIMIENTO' }],

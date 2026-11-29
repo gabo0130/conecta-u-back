@@ -12,7 +12,8 @@ export interface AnalysisInput {
     objectives: string;
     type: { name: string; fields: { label: string; value: string }[] };
     category: string;
-    program: string | null;
+    /** v2.3 (F2): áreas de conocimiento asociadas (antes, el programa). */
+    knowledgeAreas: string[];
     /** Duración estimada (v2.2, E5); orienta las horas y la cantidad de personas. */
     durationMonths: number | null;
     deliverables: { name: string; scope: string }[];

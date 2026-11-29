@@ -1,10 +1,13 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { CollaboratorRepository } from '../../domain/repositories/collaborator.repository.interface';
 import type { ProgramRepository } from '../../domain/repositories/program.repository.interface';
+import type { AcademicStructureRepository } from '../../domain/repositories/academic-structure.repository.interface';
 import {
+  ACADEMIC_STRUCTURE_REPOSITORY,
   COLLABORATOR_REPOSITORY,
   PROGRAM_REPOSITORY,
 } from '../../shared/interfaces/tokens';
+import { researchGroupChange } from '../support/academic-structure';
 import { pickDefined } from '../../shared/utils/pick-defined';
 import {
   AdminPersonStatusDto,
@@ -26,14 +29,25 @@ export class AdminUpdatePersonUseCase {
     @Inject(PROGRAM_REPOSITORY)
     private readonly programRepository: ProgramRepository,
     private readonly getCollaborator: AdminGetCollaboratorUseCase,
+    @Inject(ACADEMIC_STRUCTURE_REPOSITORY)
+    private readonly academicStructure: AcademicStructureRepository,
   ) {}
 
   async updateProfile(id: string, data: AdminUpdatePersonProfileDto) {
-    await this.findOrFail(id);
+    const person = await this.findOrFail(id);
     if (data.programId) {
       await findProgramOrFail(this.programRepository, data.programId);
     }
-    await this.collaboratorRepository.update(id, pickDefined(data));
+    const { researchGroupId, ...fields } = data;
+    const researchGroup = await researchGroupChange(
+      this.academicStructure,
+      person,
+      { programId: data.programId, researchGroupId },
+    );
+    await this.collaboratorRepository.update(id, {
+      ...pickDefined(fields),
+      ...researchGroup,
+    });
     return this.getCollaborator.execute(id);
   }
 

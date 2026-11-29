@@ -12,15 +12,19 @@ import {
 import type { CreateMyCollaboratorDto } from '../dto/create-my-collaborator.dto';
 import { PersonAccountService } from '../support/person-account.service';
 import { CreateMyCollaboratorProfileUseCase } from './create-my-collaborator-profile.use-case';
+import type { AcademicStructureRepository } from '../../domain/repositories/academic-structure.repository.interface';
+import { ResearchGroupEntity } from '../../domain/entities/research-group.entity';
 
 describe('CreateMyCollaboratorProfileUseCase', () => {
   const userRepository = createMock<UserRepository>();
   const collaboratorRepository = createMock<CollaboratorRepository>();
   const programRepository = createMock<ProgramRepository>();
+  const academicStructure = createMock<AcademicStructureRepository>();
   const useCase = new CreateMyCollaboratorProfileUseCase(
     userRepository,
     collaboratorRepository,
     new PersonAccountService(collaboratorRepository, programRepository),
+    academicStructure,
   );
 
   const dto: CreateMyCollaboratorDto = {
@@ -28,7 +32,7 @@ describe('CreateMyCollaboratorProfileUseCase', () => {
     lastName: 'Quintero',
     personType: 'DOCENTE',
     programId: 'program-1',
-    researchGroup: 'GIDIS',
+    researchGroupId: 'group-1',
     dataConsent: true,
     truthfulnessDeclared: true,
     ...IDENTITY,
@@ -36,6 +40,14 @@ describe('CreateMyCollaboratorProfileUseCase', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    academicStructure.findResearchGroupById.mockResolvedValue(
+      new ResearchGroupEntity(
+        'group-1',
+        'GIDIS',
+        'GRUPO_INVESTIGACION',
+        'program-1',
+      ),
+    );
     userRepository.findById.mockResolvedValue(
       buildUser({ id: 'leader-1', email: 'mario@example.com', role: 'LIDER' }),
     );
@@ -57,6 +69,7 @@ describe('CreateMyCollaboratorProfileUseCase', () => {
         userId: 'leader-1',
         firstName: 'Mario',
         researchGroup: 'GIDIS',
+        researchGroupId: 'group-1',
         documentNumber: '9900000001',
         dataConsent: true,
         dataConsentAt: expect.any(Date) as Date,

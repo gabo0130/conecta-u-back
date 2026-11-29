@@ -45,6 +45,7 @@ function toFilters(query: StatsQueryDto): StatsFilters {
     to: toStart ? new Date(toStart.getTime() + DAY_MS) : undefined,
     projectTypeId: query.projectTypeId,
     categoryId: query.categoryId,
+    knowledgeAreaId: query.knowledgeAreaId,
     programId: query.programId,
     personType: query.personType,
   };

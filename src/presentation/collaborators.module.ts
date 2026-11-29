@@ -14,7 +14,9 @@ import { UpdateMyAvailabilityUseCase } from '../application/use-cases/update-my-
 import { UpdateMyCollaboratorProfileUseCase } from '../application/use-cases/update-my-collaborator-profile.use-case';
 import { UpdateMyCollaboratorSkillUseCase } from '../application/use-cases/update-my-collaborator-skill.use-case';
 import { UpdateMyExperienceUseCase } from '../application/use-cases/update-my-experience.use-case';
+import { ProfilePhotoUseCase } from '../application/use-cases/profile-photo.use-case';
 import { CollaboratorExperienceController } from './controllers/collaborator-experience.controller';
+import { ProfilePhotoController } from './controllers/profile-photo.controller';
 import { CollaboratorProfileController } from './controllers/collaborator-profile.controller';
 import { CollaboratorSkillsController } from './controllers/collaborator-skills.controller';
 import { PersistenceModule } from './persistence.module';
@@ -27,6 +29,7 @@ import { StorageModule } from './storage.module';
     CollaboratorProfileController,
     CollaboratorSkillsController,
     CollaboratorExperienceController,
+    ProfilePhotoController,
   ],
   providers: [
     AddMyCollaboratorSkillUseCase,
@@ -44,6 +47,7 @@ import { StorageModule } from './storage.module';
     UpdateMyCollaboratorProfileUseCase,
     UpdateMyCollaboratorSkillUseCase,
     UpdateMyExperienceUseCase,
+    ProfilePhotoUseCase,
   ],
 })
 export class CollaboratorsModule {}

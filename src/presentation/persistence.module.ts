@@ -13,6 +13,12 @@ import { ExperienceOrmEntity } from '../infrastructure/database/typeorm/experien
 import { ImportRunOrmEntity } from '../infrastructure/database/typeorm/import-run.orm-entity';
 import { ProjectAnalysisOrmEntity } from '../infrastructure/database/typeorm/project-analysis.orm-entity';
 import { ProgramOrmEntity } from '../infrastructure/database/typeorm/program.orm-entity';
+import { DepartmentOrmEntity } from '../infrastructure/database/typeorm/department.orm-entity';
+import { FacultyOrmEntity } from '../infrastructure/database/typeorm/faculty.orm-entity';
+import { KnowledgeAreaOrmEntity } from '../infrastructure/database/typeorm/knowledge-area.orm-entity';
+import { ResearchGroupOrmEntity } from '../infrastructure/database/typeorm/research-group.orm-entity';
+import { TypeOrmAcademicStructureRepository } from '../infrastructure/database/typeorm/typeorm-academic-structure.repository';
+import { TypeOrmKnowledgeAreaRepository } from '../infrastructure/database/typeorm/typeorm-knowledge-area.repository';
 import { ProjectCategoryOrmEntity } from '../infrastructure/database/typeorm/project-category.orm-entity';
 import { ProjectTypeOrmEntity } from '../infrastructure/database/typeorm/project-type.orm-entity';
 import { ProjectOrmEntity } from '../infrastructure/database/typeorm/project.orm-entity';
@@ -37,6 +43,8 @@ import { TypeOrmUnitOfWork } from '../infrastructure/database/typeorm/typeorm-un
 import { TypeOrmUserRepository } from '../infrastructure/database/typeorm/typeorm-user.repository';
 import { UserOrmEntity } from '../infrastructure/database/typeorm/user.orm-entity';
 import {
+  ACADEMIC_STRUCTURE_REPOSITORY,
+  KNOWLEDGE_AREA_REPOSITORY,
   COLLABORATOR_EMBEDDING_REPOSITORY,
   COLLABORATOR_REPOSITORY,
   COLLABORATOR_SKILL_REPOSITORY,
@@ -60,6 +68,14 @@ import {
 const REPOSITORY_BINDINGS = [
   { provide: USER_REPOSITORY, useClass: TypeOrmUserRepository },
   { provide: PROGRAM_REPOSITORY, useClass: TypeOrmProgramRepository },
+  {
+    provide: ACADEMIC_STRUCTURE_REPOSITORY,
+    useClass: TypeOrmAcademicStructureRepository,
+  },
+  {
+    provide: KNOWLEDGE_AREA_REPOSITORY,
+    useClass: TypeOrmKnowledgeAreaRepository,
+  },
   { provide: SKILL_REPOSITORY, useClass: TypeOrmSkillRepository },
   { provide: COLLABORATOR_REPOSITORY, useClass: TypeOrmCollaboratorRepository },
   {
@@ -107,7 +123,11 @@ const REPOSITORY_BINDINGS = [
   imports: [
     TypeOrmModule.forFeature([
       UserOrmEntity,
+      FacultyOrmEntity,
+      DepartmentOrmEntity,
       ProgramOrmEntity,
+      ResearchGroupOrmEntity,
+      KnowledgeAreaOrmEntity,
       SkillOrmEntity,
       CollaboratorOrmEntity,
       CollaboratorSkillOrmEntity,

@@ -164,7 +164,11 @@ export const buildCollaborator = (overrides: Partial<CollaboratorProps> = {}) =>
   });
 
 export const buildProgram = (
-  overrides: Partial<{ id: string; active: boolean }> = {},
+  overrides: Partial<{
+    id: string;
+    active: boolean;
+    departmentId: string | null;
+  }> = {},
 ) =>
   new ProgramEntity(
     overrides.id ?? 'program-1',
@@ -172,6 +176,9 @@ export const buildProgram = (
     'Ingeniería de Sistemas',
     'Ingeniería',
     overrides.active ?? true,
+    overrides.departmentId === undefined
+      ? 'department-1'
+      : overrides.departmentId,
   );
 
 export const buildProjectType = (

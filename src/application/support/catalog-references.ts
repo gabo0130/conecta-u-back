@@ -6,6 +6,7 @@ import type { ProgramRepository } from '../../domain/repositories/program.reposi
 import type { ProjectCategoryRepository } from '../../domain/repositories/project-category.repository.interface';
 import type { ProjectTypeRepository } from '../../domain/repositories/project-type.repository.interface';
 import type { SkillRepository } from '../../domain/repositories/skill.repository.interface';
+import type { KnowledgeAreaRepository } from '../../domain/repositories/knowledge-area.repository.interface';
 
 // Los ids de catálogo llegan del cliente: se verifican antes de escribir para responder
 // un 404 claro en lugar de un error de llave foránea (500) o de ignorarlos en silencio.
@@ -56,5 +57,20 @@ export async function assertSkillsExist(
   const found = await skillRepository.findByIds(uniqueIds);
   if (found.length !== uniqueIds.length) {
     throw new NotFoundException({ message: 'Habilidad no encontrada' });
+  }
+}
+
+/** v2.3 (F2): las áreas de conocimiento del proyecto existen y están activas. */
+export async function assertKnowledgeAreasExist(
+  knowledgeAreaRepository: KnowledgeAreaRepository,
+  ids: string[] | undefined,
+): Promise<void> {
+  const uniqueIds = [...new Set(ids ?? [])];
+  if (uniqueIds.length === 0) return;
+  const found = await knowledgeAreaRepository.findByIds(uniqueIds);
+  if (found.length !== uniqueIds.length || found.some((area) => !area.active)) {
+    throw new NotFoundException({
+      message: 'Área de conocimiento no encontrada',
+    });
   }
 }

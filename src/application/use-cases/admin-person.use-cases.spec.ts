@@ -14,20 +14,24 @@ import type { AdminCreatePersonDto } from '../dto/admin-person.dto';
 import { AdminCreatePersonUseCase } from './admin-create-person.use-case';
 import type { AdminGetCollaboratorUseCase } from './admin-get-collaborator.use-case';
 import { AdminUpdatePersonUseCase } from './admin-update-person.use-case';
+import type { AcademicStructureRepository } from '../../domain/repositories/academic-structure.repository.interface';
 
 describe('RF17 person management', () => {
   const collaboratorRepository = createMock<CollaboratorRepository>();
   const programRepository = createMock<ProgramRepository>();
   const getCollaborator = createMock<AdminGetCollaboratorUseCase>();
+  const academicStructure = createMock<AcademicStructureRepository>();
   const create = new AdminCreatePersonUseCase(
     collaboratorRepository,
     programRepository,
     getCollaborator,
+    academicStructure,
   );
   const update = new AdminUpdatePersonUseCase(
     collaboratorRepository,
     programRepository,
     getCollaborator,
+    academicStructure,
   );
   const dto: AdminCreatePersonDto = {
     email: 'docente@ufps.edu.co',
