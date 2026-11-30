@@ -12,6 +12,7 @@ import {
 } from 'typeorm';
 import { PROJECT_STATUSES } from '../../../domain/entities/project-status.type';
 import { DeliverableOrmEntity } from './deliverable.orm-entity';
+import { KnowledgeAreaOrmEntity } from './knowledge-area.orm-entity';
 import { ProgramOrmEntity } from './program.orm-entity';
 import { ProjectCategoryOrmEntity } from './project-category.orm-entity';
 import { ProjectTypeOrmEntity } from './project-type.orm-entity';
@@ -65,6 +66,15 @@ export class ProjectOrmEntity {
 
   @Column({ type: 'jsonb', default: () => "'{}'" })
   typeData: Record<string, unknown>;
+
+  // v2.3 (F2): áreas de conocimiento asociadas; `programId` queda en desuso.
+  @ManyToMany(() => KnowledgeAreaOrmEntity)
+  @JoinTable({
+    name: 'project_knowledge_areas',
+    joinColumn: { name: 'projectId' },
+    inverseJoinColumn: { name: 'knowledgeAreaId' },
+  })
+  knowledgeAreas: KnowledgeAreaOrmEntity[];
 
   @ManyToMany(() => SkillOrmEntity)
   @JoinTable({

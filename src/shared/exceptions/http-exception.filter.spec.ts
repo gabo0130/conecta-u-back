@@ -1,4 +1,8 @@
-import { ArgumentsHost, BadRequestException } from '@nestjs/common';
+import {
+  ArgumentsHost,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
 import { HttpExceptionFilter } from './http-exception.filter';
 import type { ContextLogger } from '../logging/logger.service';
 
@@ -31,6 +35,32 @@ describe('HttpExceptionFilter', () => {
       message: 'campo inválido',
     });
     expect(logger.error).not.toHaveBeenCalled();
+  });
+
+  it('passes a stable code through when the use case gives one', () => {
+    const response = respond(
+      new ConflictException({
+        message: 'El proyecto no cambió desde el último análisis.',
+        code: 'ANALYSIS_UNCHANGED',
+      }),
+    );
+
+    expect(response.json).toHaveBeenCalledWith({
+      statusCode: 409,
+      message: 'El proyecto no cambió desde el último análisis.',
+      code: 'ANALYSIS_UNCHANGED',
+    });
+  });
+
+  it('sends no code when there is none or it is not text', () => {
+    const response = respond(
+      new ConflictException({ message: 'Conflicto', code: 42 }),
+    );
+
+    expect(response.json).toHaveBeenCalledWith({
+      statusCode: 409,
+      message: 'Conflicto',
+    });
   });
 
   it('supports string exception responses', () => {

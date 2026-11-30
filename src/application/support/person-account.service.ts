@@ -44,6 +44,7 @@ export interface PersonForAccount extends Omit<
   profile?: {
     semester?: number | null;
     researchGroup?: string | null;
+    researchGroupId?: string | null;
     summary?: string | null;
     profileUrl?: string | null;
   };

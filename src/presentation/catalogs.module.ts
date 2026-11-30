@@ -1,4 +1,11 @@
 import { Module } from '@nestjs/common';
+import {
+  GetAcademicStructureUseCase,
+  ManageDepartmentsUseCase,
+  ManageFacultiesUseCase,
+  ManageResearchGroupsUseCase,
+} from '../application/use-cases/academic-structure.use-cases';
+import { ManageKnowledgeAreasUseCase } from '../application/use-cases/knowledge-areas.use-case';
 import { AdminCreateSkillUseCase } from '../application/use-cases/admin-create-skill.use-case';
 import { AdminListProgramsUseCase } from '../application/use-cases/admin-list-programs.use-case';
 import { AdminListProjectCategoriesUseCase } from '../application/use-cases/admin-list-project-categories.use-case';
@@ -42,6 +49,11 @@ import { SecurityModule } from './security.module';
     AdminListSkillsUseCase,
     AdminCreateSkillUseCase,
     AdminUpdateSkillUseCase,
+    ManageFacultiesUseCase,
+    ManageDepartmentsUseCase,
+    ManageResearchGroupsUseCase,
+    GetAcademicStructureUseCase,
+    ManageKnowledgeAreasUseCase,
   ],
 })
 export class CatalogsModule {}

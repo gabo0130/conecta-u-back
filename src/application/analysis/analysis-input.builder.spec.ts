@@ -1,5 +1,4 @@
 import type { TemplateField } from '../../domain/entities/template-field.type';
-import type { ProgramRepository } from '../../domain/repositories/program.repository.interface';
 import type { ProjectCategoryRepository } from '../../domain/repositories/project-category.repository.interface';
 import type { ProjectTypeRepository } from '../../domain/repositories/project-type.repository.interface';
 import type { SkillRepository } from '../../domain/repositories/skill.repository.interface';
@@ -19,7 +18,6 @@ import { OMITTED_PERSONAL_DATA } from './contact-data';
 function setup(templateFields?: TemplateField[]) {
   const types = createMock<ProjectTypeRepository>();
   const categories = createMock<ProjectCategoryRepository>();
-  const programs = createMock<ProgramRepository>();
   const skills = createMock<SkillRepository>();
   types.findById.mockResolvedValue(
     buildProjectType({
@@ -30,7 +28,7 @@ function setup(templateFields?: TemplateField[]) {
   );
   categories.findById.mockResolvedValue(buildProjectCategory());
   skills.findAllActive.mockResolvedValue([]);
-  return new AnalysisInputBuilder(types, categories, programs, skills);
+  return new AnalysisInputBuilder(types, categories, skills);
 }
 
 const projectWithContacts = () =>

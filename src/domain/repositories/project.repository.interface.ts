@@ -13,7 +13,7 @@ export interface CreateProjectRepositoryDto {
   objectives: string;
   typeId: string;
   categoryId: string;
-  programId?: string | null;
+  knowledgeAreaIds?: string[];
   typeData?: Record<string, unknown>;
   knownSkillIds?: string[];
   deliverables: DeliverableInput[];
@@ -30,7 +30,7 @@ export interface UpdateProjectRepositoryDto {
   objectives?: string;
   typeId?: string;
   categoryId?: string;
-  programId?: string | null;
+  knowledgeAreaIds?: string[];
   typeData?: Record<string, unknown>;
   knownSkillIds?: string[];
   deliverables?: DeliverableInput[];

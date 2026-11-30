@@ -13,7 +13,11 @@ export const SKILL_NAME_MAX_LENGTH = 80;
 // Catálogos gestionables por el ADMIN (RF18): límites acordes a sus columnas.
 export const PROGRAM_CODE_LENGTH: TextLength = { min: 2, max: 20 };
 export const PROGRAM_NAME_LENGTH: TextLength = { min: 2, max: 120 };
-export const PROGRAM_FACULTY_MAX_LENGTH = 120;
+// v2.3 (F1, F2): estructura académica y áreas de conocimiento.
+export const FACULTY_NAME_LENGTH: TextLength = { min: 2, max: 120 };
+export const DEPARTMENT_NAME_LENGTH: TextLength = { min: 2, max: 120 };
+export const RESEARCH_GROUP_NAME_LENGTH: TextLength = { min: 2, max: 160 };
+export const KNOWLEDGE_AREA_NAME_LENGTH: TextLength = { min: 2, max: 120 };
 export const PROJECT_TYPE_CODE_LENGTH: TextLength = { min: 2, max: 40 };
 export const PROJECT_TYPE_NAME_LENGTH: TextLength = { min: 2, max: 80 };
 export const PROJECT_CATEGORY_NAME_LENGTH: TextLength = { min: 2, max: 80 };

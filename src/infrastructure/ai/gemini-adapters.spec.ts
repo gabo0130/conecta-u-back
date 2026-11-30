@@ -28,7 +28,7 @@ const input: AnalysisInput = {
     objectives: 'Objetivos',
     type: { name: 'Curso', fields: [] },
     category: 'Desarrollo',
-    program: null,
+    knowledgeAreas: [],
     durationMonths: null,
     deliverables: [],
     knownSkills: [],

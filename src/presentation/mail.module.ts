@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { AccountMailer } from '../application/support/account-mailer';
 import { SendWelcomeEmailUseCase } from '../application/use-cases/send-welcome-email.use-case';
 import { LogOnlyMailSender } from '../infrastructure/mail/log-only-mail-sender';
 import { SmtpMailSender } from '../infrastructure/mail/smtp-mail-sender';
@@ -10,8 +11,9 @@ const DEFAULT_APP_URL = 'http://localhost:3000';
 const DEFAULT_SMTP_PORT = 587;
 
 /**
- * Correo transaccional (notificación de cuenta creada). Con `SMTP_HOST` definido se envía
- * por SMTP; sin él, el sistema funciona igual y solo deja el aviso en el log.
+ * Correo transaccional (cuenta creada, recuperación de contraseña, convocatorias). Con
+ * `SMTP_HOST` definido se envía por SMTP; sin él, el sistema funciona igual y solo deja el aviso
+ * en el log.
  */
 @Module({
   providers: [
@@ -46,8 +48,9 @@ const DEFAULT_SMTP_PORT = 587;
         });
       },
     },
+    AccountMailer,
     SendWelcomeEmailUseCase,
   ],
-  exports: [SendWelcomeEmailUseCase],
+  exports: [SendWelcomeEmailUseCase, AccountMailer, MAIL_SENDER, APP_URL],
 })
 export class MailModule {}

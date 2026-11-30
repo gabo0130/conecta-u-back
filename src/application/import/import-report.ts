@@ -45,6 +45,10 @@ export class ImportReport {
     );
   }
 
+  warn(message: string): void {
+    this.warnings.push(message);
+  }
+
   /** Filas de una hoja hija cuya persona no quedó importada: se informan, no se pierden. */
   rejectUnmatched(sheet: string, rowsByPerson: Map<string, WorkbookRow[]>) {
     for (const [key, rows] of rowsByPerson) {

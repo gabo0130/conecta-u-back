@@ -13,7 +13,11 @@ export function toProjectResponse(project: ProjectEntity) {
     durationMonths: project.durationMonths,
     typeId: project.typeId,
     categoryId: project.categoryId,
-    programId: project.programId,
+    knowledgeAreas: project.knowledgeAreas.map((area) => ({
+      id: area.id,
+      name: area.name,
+      parentId: area.parentId,
+    })),
     typeData: project.typeData,
     knownSkills: project.knownSkills.map(toSkillSummary),
     deliverables: project.deliverables.map((deliverable) => ({

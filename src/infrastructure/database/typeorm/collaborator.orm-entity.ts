@@ -10,6 +10,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { ResearchGroupOrmEntity } from './research-group.orm-entity';
 import { AVAILABILITY_STATUSES } from '../../../domain/entities/availability-status.type';
 import { COLLABORATOR_SOURCES } from '../../../domain/entities/collaborator-source.type';
 import { PERSON_TYPES } from '../../../domain/entities/person-type.type';
@@ -63,6 +64,27 @@ export class CollaboratorOrmEntity {
 
   @Column({ type: 'varchar', length: 160, nullable: true })
   researchGroup: string | null;
+
+  // v2.3 (F1): semillero o grupo del catálogo; `researchGroup` guarda su nombre.
+  @ManyToOne(() => ResearchGroupOrmEntity, {
+    nullable: true,
+    onDelete: 'SET NULL',
+  })
+  @JoinColumn({ name: 'researchGroupId' })
+  researchGroupRef: ResearchGroupOrmEntity | null;
+
+  @Column('uuid', { nullable: true })
+  researchGroupId: string | null;
+
+  // v2.3 (F3): foto de perfil en el almacenamiento privado (RT16).
+  @Column({ type: 'varchar', length: 300, nullable: true })
+  photoKey: string | null;
+
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  photoMimeType: string | null;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  photoUpdatedAt: Date | null;
 
   @Column({ type: 'text', nullable: true })
   summary: string | null;

@@ -18,6 +18,7 @@ import type { RegisterableRole } from '../../domain/entities/user-role.type';
 import { PersonIdentificationDto } from './person-identification.dto';
 import { TRUTHFULNESS_REQUIRED } from './validators/truthfulness';
 import { IsOptionalNonNull } from './validators/is-optional-non-null.decorator';
+import { IsOptionalResearchGroupId } from './validators/is-optional-research-group-id.decorator';
 import { IsRequiredText } from './validators/text.decorators';
 import { USER_FULL_NAME_LENGTH } from '../../domain/entities/field-limits';
 
@@ -49,6 +50,10 @@ export class RegisterCollaboratorDto extends AccountPersonDto {
   // Declaración de veracidad (v2.2, E2): obligatoria y verdadera; se guarda con su fecha.
   @Equals(true, { message: TRUTHFULNESS_REQUIRED })
   truthfulnessDeclared: boolean;
+
+  /** v2.3 (F1): semillero o grupo del catálogo de su programa (opcional). */
+  @IsOptionalResearchGroupId()
+  researchGroupId?: string | null;
 }
 
 export class RegisterDto {

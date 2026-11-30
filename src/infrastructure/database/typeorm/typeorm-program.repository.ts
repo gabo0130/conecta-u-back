@@ -44,7 +44,7 @@ export class TypeOrmProgramRepository implements ProgramRepository {
     const program = this.repository.create({
       code: data.code,
       name: data.name,
-      faculty: data.faculty ?? null,
+      departmentId: data.departmentId,
     });
     const saved = await this.repository.save(program);
     return this.toDomain(saved);
@@ -69,6 +69,7 @@ export class TypeOrmProgramRepository implements ProgramRepository {
       program.name,
       program.faculty,
       program.active,
+      program.departmentId,
     );
   }
 }

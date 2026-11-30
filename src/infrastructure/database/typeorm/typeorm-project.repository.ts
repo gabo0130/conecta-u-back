@@ -18,9 +18,11 @@ import type {
 } from '../../../shared/pagination/pagination.util';
 import { toSkip } from '../../../shared/pagination/pagination.util';
 import { ProjectOrmEntity } from './project.orm-entity';
+import { KnowledgeAreaOrmEntity } from './knowledge-area.orm-entity';
+import { KnowledgeAreaEntity } from '../../../domain/entities/knowledge-area.entity';
 import { SkillOrmEntity } from './skill.orm-entity';
 
-const RELATIONS = ['knownSkills', 'deliverables'];
+const RELATIONS = ['knownSkills', 'deliverables', 'knowledgeAreas'];
 
 @Injectable()
 export class TypeOrmProjectRepository implements ProjectRepository {
@@ -76,9 +78,9 @@ export class TypeOrmProjectRepository implements ProjectRepository {
       objectives: data.objectives,
       typeId: data.typeId,
       categoryId: data.categoryId,
-      programId: data.programId ?? null,
       typeData: data.typeData ?? {},
       knownSkills,
+      knowledgeAreas: this.toKnowledgeAreaRefs(data.knowledgeAreaIds),
       deliverables: this.toDeliverableOrm(data.deliverables),
       leaderId: data.leaderId,
       createdById: data.createdById,
@@ -104,7 +106,7 @@ export class TypeOrmProjectRepository implements ProjectRepository {
       return null;
     }
 
-    const { knownSkillIds, deliverables, ...columns } = data;
+    const { knownSkillIds, deliverables, knowledgeAreaIds, ...columns } = data;
     const merged = this.repository.merge(project, pickDefined(columns));
 
     // Las relaciones se asignan fuera de merge(): merge combina los arreglos por posición con los
@@ -116,6 +118,9 @@ export class TypeOrmProjectRepository implements ProjectRepository {
     }
     if (deliverables !== undefined) {
       merged.deliverables = this.toDeliverableOrm(deliverables);
+    }
+    if (knowledgeAreaIds !== undefined) {
+      merged.knowledgeAreas = this.toKnowledgeAreaRefs(knowledgeAreaIds);
     }
 
     const saved = await this.repository.save(merged);
@@ -129,6 +134,15 @@ export class TypeOrmProjectRepository implements ProjectRepository {
       this.repository.manager
         .getRepository(DeliverableOrmEntity)
         .create({ name: deliverable.name, scope: deliverable.scope }),
+    );
+  }
+
+  /** Referencias por id: la tabla puente solo necesita el id (el caso de uso ya validó que existen). */
+  private toKnowledgeAreaRefs(ids?: string[]): KnowledgeAreaOrmEntity[] {
+    return (ids ?? []).map((id) =>
+      this.repository.manager
+        .getRepository(KnowledgeAreaOrmEntity)
+        .create({ id }),
     );
   }
 
@@ -148,6 +162,17 @@ export class TypeOrmProjectRepository implements ProjectRepository {
       typeId: project.typeId,
       categoryId: project.categoryId,
       programId: project.programId,
+      knowledgeAreas: (project.knowledgeAreas ?? [])
+        .map(
+          (area) =>
+            new KnowledgeAreaEntity(
+              area.id,
+              area.name,
+              area.parentId,
+              area.active,
+            ),
+        )
+        .sort((a, b) => a.name.localeCompare(b.name, 'es')),
       typeData: project.typeData,
       knownSkills: (project.knownSkills ?? []).map(toSkillEntity),
       deliverables: (project.deliverables ?? []).map(

@@ -91,6 +91,51 @@ describe('DTO validation', () => {
     });
   });
 
+  describe('áreas de conocimiento del proyecto (v2.3, F2)', () => {
+    const base = {
+      title: 'Conecta U',
+      summary: 'Resumen',
+      objectives: 'Objetivos',
+      typeId: '3f1c2a8e-1b2c-4d5e-8f90-123456789abc',
+      categoryId: '3f1c2a8e-1b2c-4d5e-8f90-123456789abd',
+      deliverables: [{ name: 'PMV', scope: 'Iteración 2' }],
+      executingEntity: 'UFPS',
+      durationMonths: 6,
+    };
+    const area = '3f1c2a8e-1b2c-4d5e-8f90-123456789abe';
+
+    it('requires at least one area, without repeating them', () => {
+      expect(errorsOf(CreateProjectDto, base)).toContain(
+        'Elige al menos un área de conocimiento',
+      );
+      expect(
+        errorsOf(CreateProjectDto, { ...base, knowledgeAreaIds: [] }),
+      ).toContain('Elige al menos un área de conocimiento');
+      expect(
+        errorsOf(CreateProjectDto, {
+          ...base,
+          knowledgeAreaIds: [area, area],
+        }),
+      ).toContain('Hay áreas de conocimiento repetidas');
+      expect(
+        errorsOf(CreateProjectDto, { ...base, knowledgeAreaIds: [area] }),
+      ).toEqual([]);
+    });
+
+    it('no longer accepts the program of the project', () => {
+      const dto = plainToInstance(CreateProjectDto, {
+        ...base,
+        knowledgeAreaIds: [area],
+        programId: area,
+      });
+      expect(
+        validateSync(dto, { whitelist: true, forbidNonWhitelisted: true }).map(
+          (error) => error.property,
+        ),
+      ).toEqual(['programId']);
+    });
+  });
+
   describe('entidades y duración del proyecto (v2.2, E5)', () => {
     const project = {
       title: 'Conecta U',
@@ -98,6 +143,7 @@ describe('DTO validation', () => {
       objectives: 'Objetivos',
       typeId: '3f1c2a8e-1b2c-4d5e-8f90-123456789abc',
       categoryId: '3f1c2a8e-1b2c-4d5e-8f90-123456789abd',
+      knowledgeAreaIds: ['3f1c2a8e-1b2c-4d5e-8f90-123456789abe'],
       deliverables: [{ name: 'PMV', scope: 'Iteración 2' }],
       executingEntity: ' UFPS ',
       durationMonths: 6,
@@ -324,7 +370,7 @@ describe('DTO validation', () => {
       ...DECLARED,
       firstName: '  Ana  ',
       summary: '   ',
-      researchGroup: ' GIDIS ',
+      lastName: ' Rojas ',
     });
 
     expect(validateSync(dto)).toEqual([]);
@@ -332,7 +378,7 @@ describe('DTO validation', () => {
       expect.objectContaining({
         firstName: 'Ana',
         summary: null,
-        researchGroup: 'GIDIS',
+        lastName: 'Rojas',
       }),
     );
   });
@@ -342,8 +388,8 @@ describe('DTO validation', () => {
       'title debe tener al menos 3 caracteres',
     );
     expect(
-      errorsOf(UpdateCollaboratorDto, { researchGroup: 'g'.repeat(161) }),
-    ).toContain('researchGroup admite máximo 160 caracteres');
+      errorsOf(UpdateCollaboratorDto, { researchGroupId: 'GIDIS' }),
+    ).toContain('researchGroupId no es válido');
     expect(errorsOf(UpdateCollaboratorDto, { firstName: 5 })).toContain(
       'firstName debe ser texto',
     );

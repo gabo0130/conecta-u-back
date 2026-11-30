@@ -4,7 +4,8 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { CreateProjectUseCase } from './create-project.use-case';
-import type { ProgramRepository } from '../../domain/repositories/program.repository.interface';
+import type { KnowledgeAreaRepository } from '../../domain/repositories/knowledge-area.repository.interface';
+import { KnowledgeAreaEntity } from '../../domain/entities/knowledge-area.entity';
 import type { ProjectCategoryRepository } from '../../domain/repositories/project-category.repository.interface';
 import type { ProjectTypeRepository } from '../../domain/repositories/project-type.repository.interface';
 import type { ProjectRepository } from '../../domain/repositories/project.repository.interface';
@@ -12,7 +13,6 @@ import type { SkillRepository } from '../../domain/repositories/skill.repository
 import type { UserRepository } from '../../domain/repositories/user.repository.interface';
 import type { CreateProjectDto } from '../dto/create-project.dto';
 import {
-  buildProgram,
   buildProject,
   buildProjectCategory,
   buildProjectType,
@@ -25,14 +25,14 @@ describe('CreateProjectUseCase', () => {
   const projectRepository = createMock<ProjectRepository>();
   const projectTypeRepository = createMock<ProjectTypeRepository>();
   const projectCategoryRepository = createMock<ProjectCategoryRepository>();
-  const programRepository = createMock<ProgramRepository>();
+  const knowledgeAreaRepository = createMock<KnowledgeAreaRepository>();
   const skillRepository = createMock<SkillRepository>();
   const userRepository = createMock<UserRepository>();
   const useCase = new CreateProjectUseCase(
     projectRepository,
     projectTypeRepository,
     projectCategoryRepository,
-    programRepository,
+    knowledgeAreaRepository,
     skillRepository,
     userRepository,
   );
@@ -48,7 +48,7 @@ describe('CreateProjectUseCase', () => {
     durationMonths: 6,
     typeId: 'type-1',
     categoryId: 'category-1',
-    programId: 'program-1',
+    knowledgeAreaIds: ['area-1'],
     typeData: { asignatura: 'Seminario III' },
     knownSkillIds: ['skill-1'],
     deliverables: [{ name: 'PMV', scope: 'Iteración 1' }],
@@ -60,7 +60,9 @@ describe('CreateProjectUseCase', () => {
     projectCategoryRepository.findById.mockResolvedValue(
       buildProjectCategory(),
     );
-    programRepository.findById.mockResolvedValue(buildProgram());
+    knowledgeAreaRepository.findByIds.mockResolvedValue([
+      new KnowledgeAreaEntity('area-1', 'Ingeniería y tecnología'),
+    ]);
     skillRepository.findByIds.mockResolvedValue([buildSkill()]);
     projectRepository.create.mockResolvedValue(buildProject());
   });
@@ -88,21 +90,36 @@ describe('CreateProjectUseCase', () => {
     );
   });
 
-  it('defaults typeData and programId when they are omitted', async () => {
+  it('defaults typeData when it is omitted', async () => {
     projectTypeRepository.findById.mockResolvedValue(
       buildProjectType({ templateFields: [] }),
     );
 
-    await useCase.execute(leader, {
-      ...dto,
-      typeData: undefined,
-      programId: undefined,
-    });
+    await useCase.execute(leader, { ...dto, typeData: undefined });
 
-    expect(programRepository.findById).not.toHaveBeenCalled();
     expect(projectRepository.create).toHaveBeenCalledWith(
-      expect.objectContaining({ typeData: {}, programId: null }),
+      expect.objectContaining({ typeData: {} }),
     );
+  });
+
+  it('associates the project with its knowledge areas (v2.3 F2)', async () => {
+    await useCase.execute(leader, dto);
+
+    expect(knowledgeAreaRepository.findByIds).toHaveBeenCalledWith(['area-1']);
+    expect(projectRepository.create).toHaveBeenCalledWith(
+      expect.objectContaining({ knowledgeAreaIds: ['area-1'] }),
+    );
+  });
+
+  it('rejects a missing or inactive knowledge area', async () => {
+    knowledgeAreaRepository.findByIds.mockResolvedValue([
+      new KnowledgeAreaEntity('area-1', 'Arte', null, false),
+    ]);
+
+    await expect(useCase.execute(leader, dto)).rejects.toThrow(
+      'Área de conocimiento no encontrada',
+    );
+    expect(projectRepository.create).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -118,7 +135,10 @@ describe('CreateProjectUseCase', () => {
       'category',
       () => projectCategoryRepository.findById.mockResolvedValue(null),
     ],
-    ['program', () => programRepository.findById.mockResolvedValue(null)],
+    [
+      'knowledge area',
+      () => knowledgeAreaRepository.findByIds.mockResolvedValue([]),
+    ],
     ['known skill', () => skillRepository.findByIds.mockResolvedValue([])],
   ])('rejects a missing %s with 404', async (_label, arrange) => {
     arrange();

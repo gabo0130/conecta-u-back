@@ -1,3 +1,4 @@
+import type { AcademicStructureRepository } from '../../domain/repositories/academic-structure.repository.interface';
 import { ConflictException } from '@nestjs/common';
 import type { CollaboratorRepository } from '../../domain/repositories/collaborator.repository.interface';
 import type { PasswordHasher } from '../../domain/repositories/password-hasher.interface';
@@ -31,6 +32,7 @@ describe('RegisterUseCase', () => {
     unitOfWork,
     new PersonAccountService(collaboratorRepository, programRepository),
     sendWelcomeEmail,
+    createMock<AcademicStructureRepository>(),
   );
 
   const colaborador: RegisterDto = {

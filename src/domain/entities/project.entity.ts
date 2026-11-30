@@ -1,4 +1,5 @@
 import { DeliverableEntity } from './deliverable.entity';
+import type { KnowledgeAreaEntity } from './knowledge-area.entity';
 import type { ProjectStatus } from './project-status.type';
 import { SkillEntity } from './skill.entity';
 
@@ -9,7 +10,10 @@ export interface ProjectProps {
   objectives: string;
   typeId: string;
   categoryId: string;
+  /** En desuso desde v2.3 (F2): se conserva el dato; los proyectos usan áreas de conocimiento. */
   programId: string | null;
+  /** v2.3 (F2): áreas de conocimiento asociadas (al menos una al crear). */
+  knowledgeAreas?: KnowledgeAreaEntity[];
   typeData: Record<string, unknown>;
   knownSkills: SkillEntity[];
   deliverables: DeliverableEntity[];
@@ -33,6 +37,7 @@ export class ProjectEntity {
   readonly typeId: string;
   readonly categoryId: string;
   readonly programId: string | null;
+  readonly knowledgeAreas: KnowledgeAreaEntity[];
   readonly typeData: Record<string, unknown>;
   readonly knownSkills: SkillEntity[];
   readonly deliverables: DeliverableEntity[];
@@ -53,6 +58,7 @@ export class ProjectEntity {
     this.typeId = props.typeId;
     this.categoryId = props.categoryId;
     this.programId = props.programId;
+    this.knowledgeAreas = props.knowledgeAreas ?? [];
     this.typeData = props.typeData;
     this.knownSkills = props.knownSkills;
     this.deliverables = props.deliverables;

@@ -4,12 +4,15 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import type { AcademicStructureRepository } from '../../domain/repositories/academic-structure.repository.interface';
 import type { CollaboratorRepository } from '../../domain/repositories/collaborator.repository.interface';
 import type { UserRepository } from '../../domain/repositories/user.repository.interface';
 import {
+  ACADEMIC_STRUCTURE_REPOSITORY,
   COLLABORATOR_REPOSITORY,
   USER_REPOSITORY,
 } from '../../shared/interfaces/tokens';
+import { resolveResearchGroup } from '../support/academic-structure';
 import { CreateMyCollaboratorDto } from '../dto/create-my-collaborator.dto';
 import { toCollaboratorProfileResponse } from '../mappers/collaborator-response.mapper';
 import { PersonAccountService } from '../support/person-account.service';
@@ -25,6 +28,8 @@ export class CreateMyCollaboratorProfileUseCase {
     @Inject(COLLABORATOR_REPOSITORY)
     private readonly collaboratorRepository: CollaboratorRepository,
     private readonly personAccount: PersonAccountService,
+    @Inject(ACADEMIC_STRUCTURE_REPOSITORY)
+    private readonly academicStructure: AcademicStructureRepository,
   ) {}
 
   async execute(userId: string, data: CreateMyCollaboratorDto) {
@@ -39,12 +44,18 @@ export class CreateMyCollaboratorProfileUseCase {
       });
     }
 
+    // v2.3 (F1): el semillero o grupo se elige del catálogo del programa de la persona.
+    const researchGroup = await resolveResearchGroup(
+      this.academicStructure,
+      data.programId,
+      data.researchGroupId,
+    );
     const pending = await this.personAccount.prepare(user.email, {
       // Sin `dataConsent` no se toca el de una persona importada; una nueva queda sin autorizar.
       ...data,
       profile: {
         semester: data.semester,
-        researchGroup: data.researchGroup,
+        ...researchGroup,
         summary: data.summary,
         profileUrl: data.profileUrl,
       },

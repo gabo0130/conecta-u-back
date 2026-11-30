@@ -30,6 +30,7 @@ import {
   PROJECT_ANALYZER,
   PROJECT_REPOSITORY,
 } from '../../shared/interfaces/tokens';
+import { ERROR_CODES } from '../../shared/exceptions/error-codes';
 import { AppLoggerService } from '../../shared/logging/logger.service';
 import { AnalysisInputBuilder } from '../analysis/analysis-input.builder';
 import type { RequestAnalysisDto } from '../dto/request-analysis.dto';
@@ -117,6 +118,7 @@ export class RequestProjectAnalysisUseCase {
     if (!this.analyzer.isAvailable()) {
       throw new ServiceUnavailableException({
         message: QUOTA_EXHAUSTED_MESSAGE,
+        code: ERROR_CODES.AI_QUOTA_EXHAUSTED,
       });
     }
 
@@ -148,11 +150,13 @@ export class RequestProjectAnalysisUseCase {
     if (claim.status === 'IN_PROGRESS') {
       throw new ConflictException({
         message: 'Ya hay un análisis en curso para este proyecto.',
+        code: ERROR_CODES.ANALYSIS_IN_PROGRESS,
       });
     }
     if (claim.status === 'DAILY_LIMIT') {
       throw new ConflictException({
         message: `Alcanzaste el máximo de ${MAX_ANALYSES_PER_DAY} análisis por día para este proyecto. Intenta de nuevo mañana.`,
+        code: ERROR_CODES.ANALYSIS_DAILY_LIMIT,
       });
     }
 
@@ -189,7 +193,10 @@ export class RequestProjectAnalysisUseCase {
       latest.input.fingerprint === current.fingerprint &&
       latest.input.catalogFingerprint === current.catalogFingerprint;
     if (unchanged) {
-      throw new ConflictException({ message: UNCHANGED_MESSAGE });
+      throw new ConflictException({
+        message: UNCHANGED_MESSAGE,
+        code: ERROR_CODES.ANALYSIS_UNCHANGED,
+      });
     }
   }
 

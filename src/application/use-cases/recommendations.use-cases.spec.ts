@@ -138,6 +138,7 @@ const view = (
     availabilityStatus: 'DISPONIBLE',
     weeklyHours: 10,
     hasUser: true,
+    photoUpdatedAt: null,
   },
   ...overrides,
 });

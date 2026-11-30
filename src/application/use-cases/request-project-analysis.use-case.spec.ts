@@ -148,7 +148,7 @@ describe('RequestProjectAnalysisUseCase', () => {
           objectives: 'Objetivos',
           type: { name: 'Curso', fields: [] },
           category: 'Desarrollo',
-          program: null,
+          knowledgeAreas: [],
           durationMonths: null,
           deliverables: [],
           knownSkills: [],
@@ -442,6 +442,9 @@ describe('RequestProjectAnalysisUseCase', () => {
       expect((error as ConflictException).message).toMatch(
         /no cambió desde el último análisis/,
       );
+      expect((error as ConflictException).getResponse()).toMatchObject({
+        code: 'ANALYSIS_UNCHANGED',
+      });
       expect(analysisRepository.claim).not.toHaveBeenCalled();
       expect(analyzer.analyze).not.toHaveBeenCalled();
     });
@@ -537,6 +540,9 @@ describe('RequestProjectAnalysisUseCase', () => {
     expect((error as ServiceUnavailableException).message).toMatch(
       /límite de uso por hoy/,
     );
+    expect((error as ServiceUnavailableException).getResponse()).toMatchObject({
+      code: 'AI_QUOTA_EXHAUSTED',
+    });
     expect(analysisRepository.claim).not.toHaveBeenCalled();
     expect(analyzer.analyze).not.toHaveBeenCalled();
   });
