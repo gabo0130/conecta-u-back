@@ -4,13 +4,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { UpdateProjectUseCase } from './update-project.use-case';
-import type { ProgramRepository } from '../../domain/repositories/program.repository.interface';
+import type { KnowledgeAreaRepository } from '../../domain/repositories/knowledge-area.repository.interface';
+import { KnowledgeAreaEntity } from '../../domain/entities/knowledge-area.entity';
 import type { ProjectCategoryRepository } from '../../domain/repositories/project-category.repository.interface';
 import type { ProjectTypeRepository } from '../../domain/repositories/project-type.repository.interface';
 import type { ProjectRepository } from '../../domain/repositories/project.repository.interface';
 import type { SkillRepository } from '../../domain/repositories/skill.repository.interface';
 import {
-  buildProgram,
   buildProject,
   buildProjectCategory,
   buildProjectType,
@@ -22,18 +22,21 @@ describe('UpdateProjectUseCase', () => {
   const projectRepository = createMock<ProjectRepository>();
   const projectTypeRepository = createMock<ProjectTypeRepository>();
   const projectCategoryRepository = createMock<ProjectCategoryRepository>();
-  const programRepository = createMock<ProgramRepository>();
+  const knowledgeAreaRepository = createMock<KnowledgeAreaRepository>();
   const skillRepository = createMock<SkillRepository>();
   const useCase = new UpdateProjectUseCase(
     projectRepository,
     projectTypeRepository,
     projectCategoryRepository,
-    programRepository,
+    knowledgeAreaRepository,
     skillRepository,
   );
 
   beforeEach(() => {
     jest.clearAllMocks();
+    knowledgeAreaRepository.findByIds.mockImplementation((ids) =>
+      Promise.resolve(ids.map((id) => new KnowledgeAreaEntity(id, id))),
+    );
     projectRepository.findById.mockResolvedValue(buildProject());
     projectRepository.update.mockResolvedValue(
       buildProject({ title: 'Nuevo' }),
@@ -42,7 +45,6 @@ describe('UpdateProjectUseCase', () => {
     projectCategoryRepository.findById.mockResolvedValue(
       buildProjectCategory(),
     );
-    programRepository.findById.mockResolvedValue(buildProgram());
     skillRepository.findByIds.mockResolvedValue([buildSkill()]);
   });
 
@@ -62,7 +64,7 @@ describe('UpdateProjectUseCase', () => {
   it('validates every reference that changes', async () => {
     await useCase.execute('leader-1', 'project-1', {
       categoryId: 'category-2',
-      programId: 'program-2',
+      knowledgeAreaIds: ['area-2'],
       knownSkillIds: ['skill-1'],
       typeData: { asignatura: 'Bases de datos' },
       deliverables: [{ name: 'PMV', scope: 'Iteración 1' }],
@@ -72,7 +74,7 @@ describe('UpdateProjectUseCase', () => {
     expect(projectCategoryRepository.findById).toHaveBeenCalledWith(
       'category-2',
     );
-    expect(programRepository.findById).toHaveBeenCalledWith('program-2');
+    expect(knowledgeAreaRepository.findByIds).toHaveBeenCalledWith(['area-2']);
     expect(skillRepository.findByIds).toHaveBeenCalledWith(['skill-1']);
   });
 
@@ -92,13 +94,10 @@ describe('UpdateProjectUseCase', () => {
     expect(projectRepository.update).not.toHaveBeenCalled();
   });
 
-  it('removes the program with programId null without looking it up', async () => {
-    await useCase.execute('leader-1', 'project-1', { programId: null });
+  it('leaves the knowledge areas alone when they are not sent', async () => {
+    await useCase.execute('leader-1', 'project-1', { title: 'Nuevo' });
 
-    expect(programRepository.findById).not.toHaveBeenCalled();
-    expect(projectRepository.update).toHaveBeenCalledWith('project-1', {
-      programId: null,
-    });
+    expect(knowledgeAreaRepository.findByIds).not.toHaveBeenCalled();
   });
 
   it('rejects a category that does not exist', async () => {

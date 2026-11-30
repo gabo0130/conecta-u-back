@@ -11,6 +11,8 @@ import type { ContextLogger } from '../logging/logger.service';
 interface ErrorBody {
   statusCode: number;
   message: string;
+  /** Código estable (`ERROR_CODES`) cuando el caso de uso lo indica; si no, no se envía. */
+  code?: string;
 }
 
 // Red de seguridad: los casos de uso validan antes de escribir, pero si una restricción de
@@ -62,9 +64,11 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
   private toErrorBody(exception: unknown): ErrorBody {
     if (exception instanceof HttpException) {
+      const code = this.codeOf(exception);
       return {
         statusCode: exception.getStatus(),
         message: this.messageOf(exception),
+        ...(code ? { code } : {}),
       };
     }
     return DATABASE_ERRORS[this.databaseCodeOf(exception)] ?? INTERNAL_ERROR;
@@ -81,6 +85,16 @@ export class HttpExceptionFilter implements ExceptionFilter {
           ? (exceptionResponse as { message: string | string[] }).message
           : exception.message;
     return Array.isArray(message) ? message[0] : message;
+  }
+
+  /** `code` de `new XException({ message, code })`; solo se acepta un texto. */
+  private codeOf(exception: HttpException): string | undefined {
+    const exceptionResponse = exception.getResponse();
+    if (typeof exceptionResponse !== 'object' || exceptionResponse === null) {
+      return undefined;
+    }
+    const { code } = exceptionResponse as { code?: unknown };
+    return typeof code === 'string' ? code : undefined;
   }
 
   /** `QueryFailedError` de TypeORM copia el `code` del driver de Postgres. */

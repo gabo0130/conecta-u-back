@@ -3,12 +3,12 @@ import { ProgramEntity } from '../entities/program.entity';
 export interface CreateProgramRepositoryDto {
   code: string;
   name: string;
-  faculty?: string | null;
+  departmentId: string;
 }
 
 export interface UpdateProgramRepositoryDto {
   name?: string;
-  faculty?: string | null;
+  departmentId?: string;
   active?: boolean;
 }
 

@@ -15,12 +15,16 @@ import {
   createMock,
 } from '../../testing/test-doubles.testing';
 
+import type { AcademicStructureRepository } from '../../domain/repositories/academic-structure.repository.interface';
+
 describe('UpdateMyCollaboratorProfileUseCase', () => {
   const collaboratorRepository = createMock<CollaboratorRepository>();
   const programRepository = createMock<ProgramRepository>();
+  const academicStructure = createMock<AcademicStructureRepository>();
   const useCase = new UpdateMyCollaboratorProfileUseCase(
     collaboratorRepository,
     programRepository,
+    academicStructure,
   );
 
   // v2.2, E2: «Mi perfil» siempre manda la declaración de veracidad.

@@ -14,7 +14,14 @@ export interface CollaboratorProps {
   personType: PersonType;
   programId: string;
   semester?: number | null;
+  /** Nombre del semillero o grupo (texto): el del catálogo o uno anterior a v2.3. */
   researchGroup?: string | null;
+  /** v2.3 (F1): semillero o grupo del catálogo del programa de la persona. */
+  researchGroupId?: string | null;
+  /** v2.3 (F3): foto de perfil en el almacenamiento privado (RT16). */
+  photoKey?: string | null;
+  photoMimeType?: string | null;
+  photoUpdatedAt?: Date | null;
   summary?: string | null;
   profileUrl?: string | null;
   availabilityStatus?: AvailabilityStatus;
@@ -45,6 +52,10 @@ export class CollaboratorEntity {
   readonly programId: string;
   readonly semester: number | null;
   readonly researchGroup: string | null;
+  readonly researchGroupId: string | null;
+  readonly photoKey: string | null;
+  readonly photoMimeType: string | null;
+  readonly photoUpdatedAt: Date | null;
   readonly summary: string | null;
   readonly profileUrl: string | null;
   readonly availabilityStatus: AvailabilityStatus;
@@ -76,6 +87,10 @@ export class CollaboratorEntity {
     this.programId = props.programId;
     this.semester = props.semester ?? null;
     this.researchGroup = props.researchGroup ?? null;
+    this.researchGroupId = props.researchGroupId ?? null;
+    this.photoKey = props.photoKey ?? null;
+    this.photoMimeType = props.photoMimeType ?? null;
+    this.photoUpdatedAt = props.photoUpdatedAt ?? null;
     this.summary = props.summary ?? null;
     this.profileUrl = props.profileUrl ?? null;
     this.availabilityStatus = props.availabilityStatus ?? 'DISPONIBLE';

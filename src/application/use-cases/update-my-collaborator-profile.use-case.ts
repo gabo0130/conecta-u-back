@@ -15,10 +15,13 @@ import {
 } from '../../domain/entities/person-identification';
 import type { CollaboratorRepository } from '../../domain/repositories/collaborator.repository.interface';
 import type { ProgramRepository } from '../../domain/repositories/program.repository.interface';
+import type { AcademicStructureRepository } from '../../domain/repositories/academic-structure.repository.interface';
 import {
+  ACADEMIC_STRUCTURE_REPOSITORY,
   COLLABORATOR_REPOSITORY,
   PROGRAM_REPOSITORY,
 } from '../../shared/interfaces/tokens';
+import { researchGroupChange } from '../support/academic-structure';
 import { pickDefined } from '../../shared/utils/pick-defined';
 import { UpdateCollaboratorDto } from '../dto/update-collaborator.dto';
 import { toCollaboratorProfileResponse } from '../mappers/collaborator-response.mapper';
@@ -36,6 +39,8 @@ export class UpdateMyCollaboratorProfileUseCase {
     private readonly collaboratorRepository: CollaboratorRepository,
     @Inject(PROGRAM_REPOSITORY)
     private readonly programRepository: ProgramRepository,
+    @Inject(ACADEMIC_STRUCTURE_REPOSITORY)
+    private readonly academicStructure: AcademicStructureRepository,
   ) {}
 
   async execute(userId: string, data: UpdateCollaboratorDto) {
@@ -62,9 +67,16 @@ export class UpdateMyCollaboratorProfileUseCase {
       await findProgramOrFail(this.programRepository, data.programId);
     }
 
-    const { dataConsent, truthfulnessDeclared, ...fields } = data;
+    const { dataConsent, truthfulnessDeclared, researchGroupId, ...fields } =
+      data;
+    const researchGroup = await researchGroupChange(
+      this.academicStructure,
+      collaborator,
+      { programId: data.programId, researchGroupId },
+    );
     const updated = await this.collaboratorRepository.update(collaborator.id, {
       ...pickDefined(fields),
+      ...researchGroup,
       ...(dataConsent !== undefined ? consentFields(dataConsent) : {}),
       ...truthfulnessFields(truthfulnessDeclared),
     });

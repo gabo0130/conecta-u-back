@@ -11,6 +11,12 @@ import type { CreateProjectTypeUseCase } from '../../application/use-cases/creat
 import type { UpdateProgramUseCase } from '../../application/use-cases/update-program.use-case';
 import type { UpdateProjectCategoryUseCase } from '../../application/use-cases/update-project-category.use-case';
 import type { UpdateProjectTypeUseCase } from '../../application/use-cases/update-project-type.use-case';
+import type {
+  ManageDepartmentsUseCase,
+  ManageFacultiesUseCase,
+  ManageResearchGroupsUseCase,
+} from '../../application/use-cases/academic-structure.use-cases';
+import type { ManageKnowledgeAreasUseCase } from '../../application/use-cases/knowledge-areas.use-case';
 import { createMock } from '../../testing/test-doubles.testing';
 
 describe('AdminCatalogsController', () => {
@@ -30,6 +36,10 @@ describe('AdminCatalogsController', () => {
   const adminListSkillsUseCase = createMock<AdminListSkillsUseCase>();
   const adminCreateSkillUseCase = createMock<AdminCreateSkillUseCase>();
   const adminUpdateSkillUseCase = createMock<AdminUpdateSkillUseCase>();
+  const faculties = createMock<ManageFacultiesUseCase>();
+  const departments = createMock<ManageDepartmentsUseCase>();
+  const researchGroups = createMock<ManageResearchGroupsUseCase>();
+  const knowledgeAreas = createMock<ManageKnowledgeAreasUseCase>();
 
   const controller = new AdminCatalogsController(
     adminListProgramsUseCase,
@@ -44,15 +54,63 @@ describe('AdminCatalogsController', () => {
     adminListSkillsUseCase,
     adminCreateSkillUseCase,
     adminUpdateSkillUseCase,
+    faculties,
+    departments,
+    researchGroups,
+    knowledgeAreas,
   );
 
   beforeEach(() => jest.clearAllMocks());
+
+  it('lists every level of the academic structure, inactive included (v2.3 F1)', () => {
+    void controller.listFaculties();
+    expect(faculties.list).toHaveBeenCalledWith(false);
+
+    void controller.listDepartments({ facultyId: 'faculty-1' });
+    expect(departments.list).toHaveBeenCalledWith({
+      facultyId: 'faculty-1',
+      onlyActive: false,
+    });
+
+    void controller.listResearchGroups({ programId: 'program-1' });
+    expect(researchGroups.list).toHaveBeenCalledWith({
+      programId: 'program-1',
+      onlyActive: false,
+    });
+
+    void controller.listKnowledgeAreas();
+    expect(knowledgeAreas.list).toHaveBeenCalledWith(false);
+  });
+
+  it('delegates creation and updates of the new catalogs', () => {
+    void controller.createFaculty({ name: 'Ingeniería' });
+    expect(faculties.create).toHaveBeenCalledWith({ name: 'Ingeniería' });
+    void controller.updateDepartment('department-1', { active: false });
+    expect(departments.update).toHaveBeenCalledWith('department-1', {
+      active: false,
+    });
+    const group = {
+      name: 'Semillero de Datos',
+      type: 'SEMILLERO' as const,
+      programId: 'program-1',
+    };
+    void controller.createResearchGroup(group);
+    expect(researchGroups.create).toHaveBeenCalledWith(group);
+    void controller.updateKnowledgeArea('area-1', { name: 'Arte' });
+    expect(knowledgeAreas.update).toHaveBeenCalledWith('area-1', {
+      name: 'Arte',
+    });
+  });
 
   it('delegates programs routes to their use cases', () => {
     void controller.listPrograms();
     expect(adminListProgramsUseCase.execute).toHaveBeenCalledWith();
 
-    const createDto = { code: 'ISI', name: 'Ingeniería de Sistemas' };
+    const createDto = {
+      code: 'ISI',
+      name: 'Ingeniería de Sistemas',
+      departmentId: 'department-1',
+    };
     void controller.createProgram(createDto);
     expect(createProgramUseCase.execute).toHaveBeenCalledWith(createDto);
 

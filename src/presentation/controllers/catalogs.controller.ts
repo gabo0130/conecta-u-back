@@ -1,4 +1,10 @@
 import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
+import { ResearchGroupsQueryDto } from '../../application/dto/academic-structure.dto';
+import {
+  GetAcademicStructureUseCase,
+  ManageResearchGroupsUseCase,
+} from '../../application/use-cases/academic-structure.use-cases';
+import { ManageKnowledgeAreasUseCase } from '../../application/use-cases/knowledge-areas.use-case';
 import { ProposeSkillDto } from '../../application/dto/propose-skill.dto';
 import { SearchSkillsQueryDto } from '../../application/dto/search-skills-query.dto';
 import { ListProgramsUseCase } from '../../application/use-cases/list-programs.use-case';
@@ -18,7 +24,29 @@ export class CatalogsController {
     private readonly proposeSkillUseCase: ProposeSkillUseCase,
     private readonly listProjectTypesUseCase: ListProjectTypesUseCase,
     private readonly listProjectCategoriesUseCase: ListProjectCategoriesUseCase,
+    private readonly academicStructure: GetAcademicStructureUseCase,
+    private readonly researchGroups: ManageResearchGroupsUseCase,
+    private readonly knowledgeAreas: ManageKnowledgeAreasUseCase,
   ) {}
+
+  /** v2.3 (F1): Facultad → Departamento → Programa → Grupo o Semillero, solo lo activo. Público (registro). */
+  @Get('academic-structure')
+  getAcademicStructure() {
+    return this.academicStructure.execute();
+  }
+
+  /** v2.3 (F1): semilleros y grupos activos, filtrables por programa. Público (registro). */
+  @Get('research-groups')
+  listResearchGroups(@Query() query: ResearchGroupsQueryDto) {
+    return this.researchGroups.list({ ...query, onlyActive: true });
+  }
+
+  /** v2.3 (F2): áreas de conocimiento activas para registrar un proyecto. */
+  @UseGuards(JwtAuthGuard)
+  @Get('knowledge-areas')
+  listKnowledgeAreas() {
+    return this.knowledgeAreas.list(true);
+  }
 
   @Get('programs')
   listPrograms() {

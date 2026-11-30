@@ -35,6 +35,7 @@ describe('ProjectsController', () => {
       durationMonths: 6,
       typeId: 'type-1',
       categoryId: 'category-1',
+      knowledgeAreaIds: ['area-1'],
       deliverables: [{ name: 'PMV', scope: 'Iteración 1' }],
     };
     void controller.create(request, dto);

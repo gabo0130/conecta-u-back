@@ -4,14 +4,14 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import type { UserRole } from '../../domain/entities/user-role.type';
-import type { ProgramRepository } from '../../domain/repositories/program.repository.interface';
+import type { KnowledgeAreaRepository } from '../../domain/repositories/knowledge-area.repository.interface';
 import type { ProjectCategoryRepository } from '../../domain/repositories/project-category.repository.interface';
 import type { ProjectTypeRepository } from '../../domain/repositories/project-type.repository.interface';
 import type { ProjectRepository } from '../../domain/repositories/project.repository.interface';
 import type { SkillRepository } from '../../domain/repositories/skill.repository.interface';
 import type { UserRepository } from '../../domain/repositories/user.repository.interface';
 import {
-  PROGRAM_REPOSITORY,
+  KNOWLEDGE_AREA_REPOSITORY,
   PROJECT_CATEGORY_REPOSITORY,
   PROJECT_REPOSITORY,
   PROJECT_TYPE_REPOSITORY,
@@ -21,7 +21,7 @@ import {
 import { CreateProjectDto } from '../dto/create-project.dto';
 import {
   assertSkillsExist,
-  findProgramOrFail,
+  assertKnowledgeAreasExist,
   findProjectCategoryOrFail,
   findProjectTypeOrFail,
 } from '../support/catalog-references';
@@ -37,8 +37,8 @@ export class CreateProjectUseCase {
     private readonly projectTypeRepository: ProjectTypeRepository,
     @Inject(PROJECT_CATEGORY_REPOSITORY)
     private readonly projectCategoryRepository: ProjectCategoryRepository,
-    @Inject(PROGRAM_REPOSITORY)
-    private readonly programRepository: ProgramRepository,
+    @Inject(KNOWLEDGE_AREA_REPOSITORY)
+    private readonly knowledgeAreaRepository: KnowledgeAreaRepository,
     @Inject(SKILL_REPOSITORY)
     private readonly skillRepository: SkillRepository,
     @Inject(USER_REPOSITORY) private readonly userRepository: UserRepository,
@@ -56,9 +56,10 @@ export class CreateProjectUseCase {
       this.projectCategoryRepository,
       data.categoryId,
     );
-    if (data.programId) {
-      await findProgramOrFail(this.programRepository, data.programId);
-    }
+    await assertKnowledgeAreasExist(
+      this.knowledgeAreaRepository,
+      data.knowledgeAreaIds,
+    );
     await assertSkillsExist(this.skillRepository, data.knownSkillIds);
 
     const project = await this.projectRepository.create({
@@ -70,7 +71,7 @@ export class CreateProjectUseCase {
       durationMonths: data.durationMonths,
       typeId: data.typeId,
       categoryId: data.categoryId,
-      programId: data.programId ?? null,
+      knowledgeAreaIds: data.knowledgeAreaIds,
       typeData,
       knownSkillIds: data.knownSkillIds,
       deliverables: data.deliverables,

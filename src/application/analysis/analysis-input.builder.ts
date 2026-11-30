@@ -4,12 +4,10 @@ import type { ProjectEntity } from '../../domain/entities/project.entity';
 import type { TemplateFieldKind } from '../../domain/entities/template-field.type';
 import type { SkillEntity } from '../../domain/entities/skill.entity';
 import type { AnalysisInput } from '../../domain/repositories/project-analyzer.interface';
-import type { ProgramRepository } from '../../domain/repositories/program.repository.interface';
 import type { ProjectCategoryRepository } from '../../domain/repositories/project-category.repository.interface';
 import type { ProjectTypeRepository } from '../../domain/repositories/project-type.repository.interface';
 import type { SkillRepository } from '../../domain/repositories/skill.repository.interface';
 import {
-  PROGRAM_REPOSITORY,
   PROJECT_CATEGORY_REPOSITORY,
   PROJECT_TYPE_REPOSITORY,
   SKILL_REPOSITORY,
@@ -49,18 +47,13 @@ export class AnalysisInputBuilder {
     private readonly projectTypeRepository: ProjectTypeRepository,
     @Inject(PROJECT_CATEGORY_REPOSITORY)
     private readonly projectCategoryRepository: ProjectCategoryRepository,
-    @Inject(PROGRAM_REPOSITORY)
-    private readonly programRepository: ProgramRepository,
     @Inject(SKILL_REPOSITORY) private readonly skillRepository: SkillRepository,
   ) {}
 
   async buildProject(project: ProjectEntity): Promise<ProjectInput> {
-    const [type, category, program] = await Promise.all([
+    const [type, category] = await Promise.all([
       this.projectTypeRepository.findById(project.typeId),
       this.projectCategoryRepository.findById(project.categoryId),
-      project.programId
-        ? this.programRepository.findById(project.programId)
-        : Promise.resolve(null),
     ]);
 
     const fields = (type?.templateFields ?? [])
@@ -76,7 +69,9 @@ export class AnalysisInputBuilder {
       objectives: project.objectives,
       type: { name: type?.name ?? 'Sin tipo', fields },
       category: category?.name ?? 'Sin categoría',
-      program: program?.name ?? null,
+      knowledgeAreas: project.knowledgeAreas
+        .map((area) => area.name)
+        .sort((a, b) => a.localeCompare(b, 'es')),
       durationMonths: project.durationMonths,
       deliverables: project.deliverables.map((deliverable) => ({
         name: deliverable.name,

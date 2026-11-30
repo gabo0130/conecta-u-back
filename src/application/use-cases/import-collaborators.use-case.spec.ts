@@ -1,3 +1,5 @@
+import type { AcademicStructureRepository } from '../../domain/repositories/academic-structure.repository.interface';
+import { ResearchGroupEntity } from '../../domain/entities/research-group.entity';
 import { BadRequestException } from '@nestjs/common';
 import { ImportCollaboratorsUseCase } from './import-collaborators.use-case';
 import {
@@ -97,6 +99,7 @@ describe('ImportCollaboratorsUseCase', () => {
     forContext: () => contextLogger,
   } as unknown as AppLoggerService;
 
+  const academicStructure = createMock<AcademicStructureRepository>();
   const useCase = new ImportCollaboratorsUseCase(
     workbookReader,
     collaboratorRepository,
@@ -104,6 +107,7 @@ describe('ImportCollaboratorsUseCase', () => {
     importRunRepository,
     unitOfWork,
     appLogger,
+    academicStructure,
   );
 
   const file = Buffer.from('xlsx');
@@ -121,6 +125,14 @@ describe('ImportCollaboratorsUseCase', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     programRepository.findByCodeOrName.mockResolvedValue(buildProgram());
+    academicStructure.findResearchGroupByName.mockResolvedValue(
+      new ResearchGroupEntity(
+        'group-1',
+        'GIDIS',
+        'GRUPO_INVESTIGACION',
+        'program-1',
+      ),
+    );
     collaboratorRepository.findByEmail.mockResolvedValue(null);
     collaboratorRepository.findByDocument.mockResolvedValue(null);
     importRunRepository.create.mockImplementation((data) =>
@@ -151,6 +163,40 @@ describe('ImportCollaboratorsUseCase', () => {
       buildCollaboratorSkill(),
     );
     repositories.experiences.create.mockResolvedValue(buildExperience());
+  });
+
+  it('links the research group of the catalog of the program (v2.3 F1)', async () => {
+    givenWorkbook({ collaborators: [collaboratorRow(2)] });
+
+    await execute();
+
+    expect(academicStructure.findResearchGroupByName).toHaveBeenCalledWith(
+      'program-1',
+      'GIDIS',
+    );
+    expect(repositories.collaborators.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        researchGroup: 'GIDIS',
+        researchGroupId: 'group-1',
+      }),
+    );
+  });
+
+  it('saves an unknown research group without the link and warns about it', async () => {
+    academicStructure.findResearchGroupByName.mockResolvedValue(null);
+    givenWorkbook({ collaborators: [collaboratorRow(2)] });
+
+    const result = await execute();
+
+    expect(repositories.collaborators.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        researchGroup: 'GIDIS',
+        researchGroupId: null,
+      }),
+    );
+    expect(result.warnings).toContainEqual(
+      expect.stringContaining('no está en el catálogo de su programa'),
+    );
   });
 
   it('imports a collaborator with skills and experience in one transaction', async () => {

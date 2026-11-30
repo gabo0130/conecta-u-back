@@ -9,12 +9,12 @@ import {
 } from 'class-validator';
 import {
   PERSON_NAME_MAX_LENGTH,
-  RESEARCH_GROUP_MAX_LENGTH,
   SEMESTER,
 } from '../../domain/entities/collaborator-limits';
 import { UpdateIdentificationDto } from './person-identification.dto';
 import { TRUTHFULNESS_REQUIRED } from './validators/truthfulness';
 import { IsOptionalNonNull } from './validators/is-optional-non-null.decorator';
+import { IsOptionalResearchGroupId } from './validators/is-optional-research-group-id.decorator';
 import { IsProfileUrl } from './validators/is-profile-url.decorator';
 import { IsRequiredText, IsOptionalText } from './validators/text.decorators';
 
@@ -41,8 +41,8 @@ export class UpdateCollaboratorDto extends UpdateIdentificationDto {
   @Max(SEMESTER.max)
   semester?: number | null;
 
-  @IsOptionalText(RESEARCH_GROUP_MAX_LENGTH)
-  researchGroup?: string | null;
+  @IsOptionalResearchGroupId()
+  researchGroupId?: string | null;
 
   @IsOptionalText()
   summary?: string | null;

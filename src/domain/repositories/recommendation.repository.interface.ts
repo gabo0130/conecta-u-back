@@ -32,6 +32,8 @@ export interface RecommendedPerson {
   weeklyHours: number;
   /** Tiene cuenta en la plataforma (si no, se contacta por otra vía). */
   hasUser: boolean;
+  /** v2.3 (F3): fecha de su foto de perfil (`null` = sin foto: se muestran las iniciales). */
+  photoUpdatedAt: Date | null;
 }
 
 export interface RecommendationView {
@@ -74,4 +76,9 @@ export interface RecommendationRepository {
     filter: RecommendationFilter,
   ): Promise<RecommendationView[]>;
   findViewById(id: string): Promise<RecommendationView | null>;
+  /** v2.3 (F3): la persona aparece recomendada en un perfil activo de un proyecto del líder. */
+  isRecommendedToLeader(
+    collaboratorId: string,
+    leaderId: string,
+  ): Promise<boolean>;
 }

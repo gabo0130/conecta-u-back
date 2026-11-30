@@ -1,3 +1,4 @@
+import { IsKnowledgeAreaIds } from './validators/is-knowledge-area-ids.decorator';
 import { Type } from 'class-transformer';
 import {
   ArrayMinSize,
@@ -6,7 +7,6 @@ import {
   Max,
   Min,
   IsObject,
-  IsOptional,
   IsUUID,
   ValidateNested,
 } from 'class-validator';
@@ -54,9 +54,10 @@ export class UpdateProjectDto {
   @IsUUID()
   categoryId?: string;
 
-  @IsOptional()
-  @IsUUID()
-  programId?: string | null;
+  /** v2.3 (F2): áreas de conocimiento asociadas en lugar del programa. */
+  @IsOptionalNonNull()
+  @IsKnowledgeAreaIds()
+  knowledgeAreaIds?: string[];
 
   @IsOptionalNonNull()
   @IsObject()

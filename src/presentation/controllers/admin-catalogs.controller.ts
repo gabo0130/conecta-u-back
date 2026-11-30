@@ -8,6 +8,26 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import {
+  CreateDepartmentDto,
+  CreateFacultyDto,
+  CreateResearchGroupDto,
+  DepartmentsQueryDto,
+  ResearchGroupsQueryDto,
+  UpdateDepartmentDto,
+  UpdateFacultyDto,
+  UpdateResearchGroupDto,
+} from '../../application/dto/academic-structure.dto';
+import {
+  CreateKnowledgeAreaDto,
+  UpdateKnowledgeAreaDto,
+} from '../../application/dto/knowledge-area.dto';
+import {
+  ManageDepartmentsUseCase,
+  ManageFacultiesUseCase,
+  ManageResearchGroupsUseCase,
+} from '../../application/use-cases/academic-structure.use-cases';
+import { ManageKnowledgeAreasUseCase } from '../../application/use-cases/knowledge-areas.use-case';
 import { AdminCreateSkillDto } from '../../application/dto/admin-create-skill.dto';
 import { AdminListSkillsQueryDto } from '../../application/dto/admin-list-skills-query.dto';
 import { CreateProgramDto } from '../../application/dto/create-program.dto';
@@ -34,7 +54,11 @@ import { AuthorizationGuard } from '../guards/authorization.guard';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
 import { UuidParamPipe } from '../pipes/uuid-param.pipe';
 
-/** Gestión de catálogos por el ADMIN (RF18): programas, tipos/categorías de proyecto y habilidades. */
+/**
+ * Gestión de catálogos por el ADMIN (RF12): estructura académica (facultades, departamentos,
+ * programas, grupos y semilleros; v2.3 F1), áreas de conocimiento (v2.3 F2), tipos y categorías
+ * de proyecto y habilidades. Las listas incluyen los inactivos, para poder reactivarlos.
+ */
 @UseGuards(JwtAuthGuard, AuthorizationGuard)
 @Authorize({ anyOfRoles: ['ADMIN'] })
 @Controller('admin/catalogs')
@@ -52,7 +76,83 @@ export class AdminCatalogsController {
     private readonly adminListSkillsUseCase: AdminListSkillsUseCase,
     private readonly adminCreateSkillUseCase: AdminCreateSkillUseCase,
     private readonly adminUpdateSkillUseCase: AdminUpdateSkillUseCase,
+    private readonly faculties: ManageFacultiesUseCase,
+    private readonly departments: ManageDepartmentsUseCase,
+    private readonly researchGroups: ManageResearchGroupsUseCase,
+    private readonly knowledgeAreas: ManageKnowledgeAreasUseCase,
   ) {}
+
+  @Get('faculties')
+  listFaculties() {
+    return this.faculties.list(false);
+  }
+
+  @Post('faculties')
+  createFaculty(@Body() dto: CreateFacultyDto) {
+    return this.faculties.create(dto);
+  }
+
+  @Patch('faculties/:id')
+  updateFaculty(
+    @Param('id', UuidParamPipe) id: string,
+    @Body() dto: UpdateFacultyDto,
+  ) {
+    return this.faculties.update(id, dto);
+  }
+
+  @Get('departments')
+  listDepartments(@Query() query: DepartmentsQueryDto) {
+    return this.departments.list({ ...query, onlyActive: false });
+  }
+
+  @Post('departments')
+  createDepartment(@Body() dto: CreateDepartmentDto) {
+    return this.departments.create(dto);
+  }
+
+  @Patch('departments/:id')
+  updateDepartment(
+    @Param('id', UuidParamPipe) id: string,
+    @Body() dto: UpdateDepartmentDto,
+  ) {
+    return this.departments.update(id, dto);
+  }
+
+  @Get('research-groups')
+  listResearchGroups(@Query() query: ResearchGroupsQueryDto) {
+    return this.researchGroups.list({ ...query, onlyActive: false });
+  }
+
+  @Post('research-groups')
+  createResearchGroup(@Body() dto: CreateResearchGroupDto) {
+    return this.researchGroups.create(dto);
+  }
+
+  @Patch('research-groups/:id')
+  updateResearchGroup(
+    @Param('id', UuidParamPipe) id: string,
+    @Body() dto: UpdateResearchGroupDto,
+  ) {
+    return this.researchGroups.update(id, dto);
+  }
+
+  @Get('knowledge-areas')
+  listKnowledgeAreas() {
+    return this.knowledgeAreas.list(false);
+  }
+
+  @Post('knowledge-areas')
+  createKnowledgeArea(@Body() dto: CreateKnowledgeAreaDto) {
+    return this.knowledgeAreas.create(dto);
+  }
+
+  @Patch('knowledge-areas/:id')
+  updateKnowledgeArea(
+    @Param('id', UuidParamPipe) id: string,
+    @Body() dto: UpdateKnowledgeAreaDto,
+  ) {
+    return this.knowledgeAreas.update(id, dto);
+  }
 
   @Get('programs')
   listPrograms() {

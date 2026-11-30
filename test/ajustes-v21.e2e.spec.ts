@@ -183,6 +183,7 @@ describe('Ajustes v2.1 (integración)', () => {
       durationMonths: 6,
       typeId: scenario.typeId,
       categoryId: scenario.categoryId,
+      knowledgeAreaIds: [scenario.knowledgeAreaId],
       deliverables: [{ name: 'Informe', scope: 'Final' }],
     });
 
@@ -267,6 +268,7 @@ describe('Ajustes v2.1 (integración)', () => {
           durationMonths: 6,
           typeId,
           categoryId: scenario.categoryId,
+          knowledgeAreaIds: [scenario.knowledgeAreaId],
           deliverables: [{ name: 'Informe', scope: 'Final' }],
           typeData,
         });

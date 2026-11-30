@@ -15,6 +15,8 @@ export const EMAILS = {
 
 export interface Scenario {
   programId: string;
+  /** v2.3 (F2): subárea de conocimiento de los proyectos del escenario. */
+  knowledgeAreaId: string;
   typeId: string;
   categoryId: string;
   ownerId: string;
@@ -72,6 +74,15 @@ export async function seedScenario(app: INestApplication): Promise<Scenario> {
     `INSERT INTO project_categories (name) VALUES ('Tecnología')`,
     [],
   );
+  // v2.3 (F2): `resetData` vacía también el catálogo OCDE de la migración; se siembra lo mínimo.
+  const mainAreaId = await insert(
+    `INSERT INTO knowledge_areas (name) VALUES ('Ingeniería y tecnología')`,
+    [],
+  );
+  const knowledgeAreaId = await insert(
+    `INSERT INTO knowledge_areas (name, "parentId") VALUES ('Ingeniería eléctrica, electrónica e informática', $1)`,
+    [mainAreaId],
+  );
 
   const skill = (name: string, type: string) =>
     insert(
@@ -85,12 +96,18 @@ export async function seedScenario(app: INestApplication): Promise<Scenario> {
     teamwork: await skill('Trabajo en equipo', 'HABILIDAD_BLANDA'),
   };
 
-  const project = (title: string, objectives: string) =>
-    insert(
-      `INSERT INTO projects (title, summary, objectives, "leaderId", "typeId", "categoryId", "programId")
-       VALUES ($1, 'Plataforma para registrar y analizar datos con Python y bases de datos.', $2, $3, $4, $5, $6)`,
-      [title, objectives, ownerId, typeId, categoryId, programId],
+  const project = async (title: string, objectives: string) => {
+    const id = await insert(
+      `INSERT INTO projects (title, summary, objectives, "leaderId", "typeId", "categoryId")
+       VALUES ($1, 'Plataforma para registrar y analizar datos con Python y bases de datos.', $2, $3, $4, $5)`,
+      [title, objectives, ownerId, typeId, categoryId],
     );
+    await ds.query(
+      `INSERT INTO project_knowledge_areas ("projectId", "knowledgeAreaId") VALUES ($1, $2)`,
+      [id, knowledgeAreaId],
+    );
+    return id;
+  };
   const projectId = await project(
     'Proyecto de integración',
     'Construir un prototipo en Python con bases de datos.',
@@ -133,6 +150,7 @@ export async function seedScenario(app: INestApplication): Promise<Scenario> {
 
   return {
     programId,
+    knowledgeAreaId,
     typeId,
     categoryId,
     ownerId,
