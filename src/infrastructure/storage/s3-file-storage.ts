@@ -10,7 +10,7 @@ import type { FileStorage } from '../../domain/repositories/file-storage.interfa
 export interface S3StorageConfig {
   bucket: string;
   region: string;
-  /** Solo para proveedores compatibles con S3 (Cloudflare R2, Supabase Storage, MinIO). */
+  /** Solo para proveedores compatibles con S3 (Google Cloud Storage, Cloudflare R2, Supabase, MinIO). */
   endpoint?: string;
   accessKeyId: string;
   secretAccessKey: string;
@@ -33,6 +33,10 @@ export class S3FileStorage implements FileStorage {
         region: config.region,
         endpoint: config.endpoint,
         forcePathStyle: config.forcePathStyle,
+        // Checksums solo cuando la operación los exige: los CRC32 que el SDK manda por defecto
+        // (desde 3.729) los rechazan Google Cloud Storage y otros proveedores compatibles con S3.
+        requestChecksumCalculation: 'WHEN_REQUIRED',
+        responseChecksumValidation: 'WHEN_REQUIRED',
         credentials: {
           accessKeyId: config.accessKeyId,
           secretAccessKey: config.secretAccessKey,
